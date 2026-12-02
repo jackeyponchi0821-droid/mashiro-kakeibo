@@ -991,11 +991,17 @@
     <div id="analyticsCharts">
       <div class="two-col-desktop">
         <div class="card">
-          <h2 class="card-title"><span>🍱 食費・日用品などの細かい内訳</span></h2>
-          <div class="chart-wrap">
-            <canvas id="subcatChart" width="360" height="230"></canvas>
+          <h2 class="card-title" style="flex-wrap:wrap;gap:6px;">
+            <span>📊 支出ジャンル内訳</span>
+            <div style="display:flex;gap:4px;background:var(--pink-50);padding:3px;border-radius:999px;border:1px solid var(--pink-200);">
+              <button type="button" id="bkModeMacroBtn" class="chip active" style="padding:3px 9px;font-size:11px;border:none;" onclick="setBreakdownViewMode('macro')">📌 ざっくり</button>
+              <button type="button" id="bkModeDetailBtn" class="chip" style="padding:3px 9px;font-size:11px;border:none;" onclick="setBreakdownViewMode('detail')">🔍 全部細分化</button>
+            </div>
+          </h2>
+          <div id="bkFilterRow" style="display:none;margin-bottom:10px;">
+            <div class="chip-group" id="bkFilterChips"></div>
           </div>
-          <div id="subcatLegend" style="margin-top:10px;font-size:12px;"></div>
+          <div id="subcatBreakdownContainer"></div>
         </div>
 
         <div class="card">
@@ -1208,21 +1214,110 @@
 <script>
 const STORAGE_KEY = 'mashiro_kakeibo_dx_v1';
 
-const SUBCAT_OPTIONS = [
-  '食材（肉・魚・野菜）',
-  '惣菜・弁当・外食',
-  'お菓子・デザート',
-  '飲料',
-  '自販機',
-  '日用消耗品',
-  '衛生・ケア用品',
-  'サブスク・アプリ',
-  'ガジェット・趣味',
-  '娯楽・お出かけ',
-  '雑費・その他',
-  'ガソリン・車関連',
-  '消費税・調整'
+const CATEGORY_HIERARCHY = [
+  {
+    macro: '食費',
+    icon: '🍱',
+    color: '#f2448b',
+    defaultMain: '食費、日用品',
+    subs: [
+      '食材（肉・魚・野菜）',
+      '卵・乳製品・大豆製品',
+      'お米・パン・麺類',
+      '調味料・スパイス・乾物',
+      '惣菜・弁当・外食',
+      'お菓子・デザート',
+      '飲料（スーパー・コンビニ）'
+    ]
+  },
+  {
+    macro: '日用品',
+    icon: '🧻',
+    color: '#10b981',
+    defaultMain: '食費、日用品',
+    subs: [
+      '日用消耗品',
+      '衛生・ケア用品',
+      'キッチン・洗濯用品'
+    ]
+  },
+  {
+    macro: '娯楽',
+    icon: '🎮',
+    color: '#8b5cf6',
+    defaultMain: '娯楽等',
+    subs: [
+      'ゲーム・課金',
+      '漫画・書籍',
+      'ガジェット・趣味',
+      '娯楽・お出かけ',
+      '推し活・グッズ'
+    ]
+  },
+  {
+    macro: '自販機',
+    icon: '🥤',
+    color: '#3b82f6',
+    defaultMain: '食費、日用品',
+    subs: [
+      '自販機'
+    ]
+  },
+  {
+    macro: 'その他',
+    icon: '📦',
+    color: '#f59e0b',
+    defaultMain: '雑費',
+    subs: [
+      'サブスク・アプリ',
+      'ガソリン・車関連',
+      '雑費・その他',
+      '消費税・調整'
+    ]
+  }
 ];
+
+const SUBCAT_OPTIONS = CATEGORY_HIERARCHY.flatMap(g => g.subs);
+
+function getMacroInfo(subcat, mainCategory = '', store = '') {
+  const sc = String(subcat || '').trim();
+  const st = String(store || '').trim();
+  if (sc === '自販機' || st.includes('自販機')) {
+    return { macro: '自販機', icon: '🥤', color: '#3b82f6' };
+  }
+  if (sc === '飲料') {
+    return { macro: '食費', icon: '🍱', color: '#f2448b' };
+  }
+  for (const g of CATEGORY_HIERARCHY) {
+    if (g.subs.includes(sc)) {
+      if (g.macro === 'その他') {
+        if (sc === 'サブスク・アプリ') return { macro: 'サブスク', icon: '📱', color: '#ec4899' };
+        if (sc === 'ガソリン・車関連') return { macro: 'ガソリン', icon: '⛽', color: '#f97316' };
+        return { macro: '雑費', icon: '📦', color: '#f59e0b' };
+      }
+      return { macro: g.macro, icon: g.icon, color: g.color };
+    }
+  }
+  if (mainCategory === '娯楽等') return { macro: '娯楽', icon: '🎮', color: '#8b5cf6' };
+  if (mainCategory === 'サブスク') return { macro: 'サブスク', icon: '📱', color: '#ec4899' };
+  if (mainCategory === 'ガソリン') return { macro: 'ガソリン', icon: '⛽', color: '#f97316' };
+  if (mainCategory === '食費、日用品') {
+    if (/ティッシュ|洗剤|シャンプー|歯ブラシ|マスク|ゴミ袋|ラップ|スポンジ|日用|衛生/.test(sc)) {
+      return { macro: '日用品', icon: '🧻', color: '#10b981' };
+    }
+    return { macro: '食費', icon: '🍱', color: '#f2448b' };
+  }
+  return { macro: '雑費', icon: '📦', color: '#f59e0b' };
+}
+
+function getDefaultMainCatForSubcat(subcat) {
+  if (subcat === 'サブスク・アプリ') return 'サブスク';
+  if (subcat === 'ガソリン・車関連') return 'ガソリン';
+  for (const g of CATEGORY_HIERARCHY) {
+    if (g.subs.includes(subcat)) return g.defaultMain;
+  }
+  return '食費、日用品';
+}
 
 const MAIN_CATEGORIES = ['食費、日用品', 'サブスク', '娯楽等', '雑費', 'ガソリン'];
 
@@ -1839,22 +1934,36 @@ function setStoreChip(name) {
   }
 }
 
+function syncCatFromSubcat(subSel) {
+  const row = subSel.closest('.man-item-row');
+  if (!row) return;
+  const catSel = row.querySelector('.man-item-cat');
+  if (catSel) {
+    catSel.value = getDefaultMainCatForSubcat(subSel.value);
+  }
+}
+
 function addManualItemRow() {
   const cont = document.getElementById('manualItemsContainer');
   const row = document.createElement('div');
   row.className = 'man-item-row';
   row.style.cssText = 'background:#fff;border:1px solid var(--pink-200);border-radius:10px;padding:8px;margin-bottom:6px;';
+  const optGroupsHtml = CATEGORY_HIERARCHY.map(g => `
+    <optgroup label="${g.icon} ${g.macro}">
+      ${g.subs.map(s => `<option value="${s}">${s}</option>`).join('')}
+    </optgroup>
+  `).join('');
   row.innerHTML = `
     <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-bottom:6px;">
       <input type="text" class="input man-item-name" placeholder="" style="padding:7px 9px;font-size:13px;">
       <input type="number" class="input man-item-price" placeholder="" style="padding:7px 9px;font-size:13px;">
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+    <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;">
       <select class="select man-item-cat" style="padding:6px 8px;font-size:12px;">
         ${MAIN_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
       </select>
-      <select class="select man-item-subcat" style="padding:6px 8px;font-size:12px;">
-        ${SUBCAT_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}
+      <select class="select man-item-subcat" style="padding:6px 8px;font-size:12px;" onchange="syncCatFromSubcat(this)">
+        ${optGroupsHtml}
       </select>
       <button type="button" class="icon-btn" onclick="this.closest('.man-item-row').remove()" style="padding:5px 8px;">✕</button>
     </div>
@@ -2015,56 +2124,214 @@ function renderAnalytics() {
   renderItemDictionary();
 }
 
-function renderCharts() {
+let bkViewMode = 'macro'; // 'macro' | 'detail'
+let bkMacroFilter = 'ALL'; // 'ALL' | '食費' | '日用品' | '娯楽' | '自販機' | 'その他'
+let expandedSubcats = new Set();
+
+function setBreakdownViewMode(mode) {
+  bkViewMode = mode;
+  if (mode === 'macro') bkMacroFilter = 'ALL';
+  renderSubcatBreakdown();
+}
+
+function drillIntoMacro(macroName) {
+  bkViewMode = 'detail';
+  bkMacroFilter = macroName;
+  renderSubcatBreakdown();
+}
+
+function setBkMacroFilter(filterVal) {
+  bkMacroFilter = filterVal;
+  renderSubcatBreakdown();
+}
+
+function toggleSubcatExpand(subName) {
+  if (expandedSubcats.has(subName)) expandedSubcats.delete(subName);
+  else expandedSubcats.add(subName);
+  renderSubcatBreakdown();
+}
+
+function renderSubcatBreakdown() {
   const mData = getMonthData();
-  const stats = calcMonthStats(mData);
+  const cont = document.getElementById('subcatBreakdownContainer');
+  const filterRow = document.getElementById('bkFilterRow');
+  const filterChips = document.getElementById('bkFilterChips');
+  const btnMacro = document.getElementById('bkModeMacroBtn');
+  const btnDetail = document.getElementById('bkModeDetailBtn');
+  if (!cont) return;
 
-  // 1. Subcategory Horizontal Bar Chart on Canvas
-  const c1 = document.getElementById('subcatChart');
-  const ctx1 = c1.getContext('2d');
-  ctx1.clearRect(0, 0, c1.width, c1.height);
+  btnMacro.classList.toggle('active', bkViewMode === 'macro');
+  btnDetail.classList.toggle('active', bkViewMode === 'detail');
 
-  const entries = Object.entries(stats.subcatTotals).sort((a, b) => b[1] - a[1]).slice(0, 7);
-  const colors = ['#f2448b', '#ff85b3', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+  // Collect item-level records
+  const subTotals = {};
+  const subItemsMap = {};
+  const macroTotals = { '食費': 0, '日用品': 0, '娯楽': 0, '自販機': 0, 'サブスク': 0, 'ガソリン': 0, '雑費': 0 };
 
-  if (entries.length === 0) {
-    ctx1.fillStyle = '#826775';
-    ctx1.font = '13px sans-serif';
-    ctx1.fillText('まだ明細データがないよっ♪', 90, 115);
-  } else {
-    const maxVal = Math.max(...entries.map(e => e[1]), 1);
-    entries.forEach(([label, val], idx) => {
-      const y = 14 + idx * 30;
-      const barMaxW = 190;
-      const w = Math.max(6, Math.round((val / maxVal) * barMaxW));
-      ctx1.fillStyle = '#3b2832';
-      ctx1.font = 'bold 11px sans-serif';
-      const shortLbl = label.length > 9 ? label.slice(0, 9) + '…' : label;
-      ctx1.fillText(shortLbl, 6, y + 14);
-
-      ctx1.fillStyle = '#ffe0ec';
-      ctx1.beginPath();
-      ctx1.roundRect(112, y + 2, barMaxW, 16, 8);
-      ctx1.fill();
-
-      ctx1.fillStyle = colors[idx % colors.length];
-      ctx1.beginPath();
-      ctx1.roundRect(112, y + 2, w, 16, 8);
-      ctx1.fill();
-
-      ctx1.fillStyle = '#3b2832';
-      ctx1.font = 'bold 11px sans-serif';
-      ctx1.fillText(yen(val), 308, y + 14);
+  mData.transactions.forEach(tx => {
+    const list = (Array.isArray(tx.items) && tx.items.length > 0)
+      ? tx.items
+      : [{ name: tx.store, price: tx.amount, category: tx.category, subcat: tx.category }];
+    list.forEach(it => {
+      const p = Number(it.price || 0);
+      let sc = (it.subcat || it.category || '雑費・その他').trim();
+      if (sc === '飲料') sc = '飲料（スーパー・コンビニ）';
+      const mInfo = getMacroInfo(sc, it.category || tx.category, tx.store);
+      macroTotals[mInfo.macro] = (macroTotals[mInfo.macro] || 0) + p;
+      subTotals[sc] = (subTotals[sc] || 0) + p;
+      if (!subItemsMap[sc]) subItemsMap[sc] = [];
+      subItemsMap[sc].push({
+        date: tx.date,
+        store: tx.store,
+        name: it.name || tx.store,
+        price: p
+      });
     });
+  });
+
+  const grandTotal = Object.values(macroTotals).reduce((s, v) => s + v, 0);
+
+  if (bkViewMode === 'macro') {
+    filterRow.style.display = 'none';
+    const coreMacros = [
+      { key: '食費', icon: '🍱', color: '#f2448b' },
+      { key: '日用品', icon: '🧻', color: '#10b981' },
+      { key: '娯楽', icon: '🎮', color: '#8b5cf6' },
+      { key: '自販機', icon: '🥤', color: '#3b82f6' }
+    ];
+    const extraMacros = [
+      { key: 'サブスク', icon: '📱', color: '#ec4899' },
+      { key: 'ガソリン', icon: '⛽', color: '#f97316' },
+      { key: '雑費', icon: '📦', color: '#f59e0b' }
+    ].filter(x => (macroTotals[x.key] || 0) > 0);
+
+    const rows = [...coreMacros, ...extraMacros];
+    const maxVal = Math.max(...rows.map(r => macroTotals[r.key] || 0), 1);
+
+    cont.innerHTML = `
+      <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:10px;">
+        普段はざっくり4項目で表示中♪ タップすると細かい内訳が見られるよっ♡
+      </div>
+      ${rows.map(r => {
+        const val = macroTotals[r.key] || 0;
+        const pct = grandTotal > 0 ? Math.round((val / grandTotal) * 100) : 0;
+        const barW = val > 0 ? Math.max(4, Math.round((val / maxVal) * 100)) : 0;
+        const filterTarget = ['サブスク', 'ガソリン', '雑費'].includes(r.key) ? 'その他' : r.key;
+        return `
+          <div onclick="drillIntoMacro('${filterTarget}')" style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span style="font-weight:800;font-size:14px;color:var(--text);">${r.icon} ${r.key}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-weight:800;font-size:14px;color:${r.color};">${yen(val)}</span>
+                <span style="font-size:11px;color:var(--text-sub);font-weight:700;">(${pct}%)</span>
+                <span style="font-size:11px;color:var(--pink-600);background:#fff;padding:1px 7px;border-radius:999px;border:1px solid var(--pink-200);font-weight:700;">詳細 ›</span>
+              </div>
+            </div>
+            <div class="progress-track" style="height:10px;background:#fff;">
+              <div style="height:100%;width:${barW}%;background:${r.color};border-radius:999px;transition:width 0.3s ease;"></div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+    return;
   }
 
-  const totalVar = entries.reduce((s, e) => s + e[1], 0);
-  document.getElementById('subcatLegend').innerHTML = entries.map(([k, v], i) => {
-    const pct = totalVar > 0 ? Math.round((v / totalVar) * 100) : 0;
-    return `<span style="display:inline-block;margin-right:10px;margin-bottom:4px;">
-      <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${colors[i%colors.length]};margin-right:4px;"></span>${escapeHtml(k)}: <b>${yen(v)}</b> (${pct}%)
-    </span>`;
+  // Detail Mode: show filter pills + full fine-grained list (NO 7-item limit, NO label truncation!)
+  filterRow.style.display = 'block';
+  const filters = [
+    { id: 'ALL', label: 'すべて' },
+    { id: '食費', label: '🍱 食費' },
+    { id: '日用品', label: '🧻 日用品' },
+    { id: '娯楽', label: '🎮 娯楽' },
+    { id: '自販機', label: '🥤 自販機' },
+    { id: 'その他', label: '📦 その他' }
+  ];
+  filterChips.innerHTML = filters.map(f => `
+    <button type="button" class="chip ${bkMacroFilter === f.id ? 'active' : ''}" onclick="setBkMacroFilter('${f.id}')">${f.label}</button>
+  `).join('');
+
+  // Build ordered list of subcategories
+  let targetSubs = [];
+  if (bkMacroFilter === 'ALL') {
+    // Show all active subcategories sorted by amount desc, plus any custom ones
+    targetSubs = Object.entries(subTotals)
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name]) => name);
+  } else {
+    const grp = CATEGORY_HIERARCHY.find(g => g.macro === bkMacroFilter);
+    const catalog = grp ? [...grp.subs] : [];
+    // Include any extra subcategories that map to this macro group
+    Object.keys(subTotals).forEach(sc => {
+      const m = getMacroInfo(sc).macro;
+      const mapped = ['サブスク', 'ガソリン', '雑費'].includes(m) ? 'その他' : m;
+      if (mapped === bkMacroFilter && !catalog.includes(sc)) catalog.push(sc);
+    });
+    targetSubs = catalog;
+  }
+
+  if (targetSubs.length === 0) {
+    cont.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:18px;font-size:13px;">まだ明細データがないよっ♪</div>`;
+    return;
+  }
+
+  const scopeTotal = targetSubs.reduce((s, sc) => s + (subTotals[sc] || 0), 0);
+  const maxSubVal = Math.max(...targetSubs.map(sc => subTotals[sc] || 0), 1);
+
+  const headerBanner = bkMacroFilter !== 'ALL'
+    ? `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--pink-50);border:1px solid var(--pink-200);border-radius:11px;padding:7px 10px;margin-bottom:8px;font-size:12px;">
+        <span><b>${bkMacroFilter}</b> の細分化リスト（全${targetSubs.length}項目）</span>
+        <b style="color:var(--pink-600);font-size:13.5px;">合計 ${yen(scopeTotal)}</b>
+      </div>`
+    : `<div style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;">
+        全${targetSubs.length}項目を表示中♪ 項目をタップすると買った商品が見られるよっ♡
+      </div>`;
+
+  cont.innerHTML = headerBanner + targetSubs.map(sc => {
+    const val = subTotals[sc] || 0;
+    const mInfo = getMacroInfo(sc);
+    const pct = scopeTotal > 0 ? Math.round((val / scopeTotal) * 100) : 0;
+    const barW = val > 0 ? Math.max(4, Math.round((val / maxSubVal) * 100)) : 0;
+    const items = subItemsMap[sc] || [];
+    const isExpanded = expandedSubcats.has(sc);
+
+    const itemsDetailHtml = isExpanded
+      ? `<div style="margin-top:7px;padding-top:6px;border-top:1px dashed var(--pink-200);font-size:11.5px;">
+          ${items.length === 0
+            ? '<div style="color:var(--text-sub);">この項目の購入記録はまだないよっ♪</div>'
+            : items.map(it => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;gap:6px;">
+                  <span>・${escapeHtml(it.name)} <span style="color:var(--text-sub);font-size:10.5px;">(${it.date.slice(5)} ${escapeHtml(it.store)})</span></span>
+                  <b>${yen(it.price)}</b>
+                </div>
+              `).join('')}
+        </div>`
+      : '';
+
+    return `
+      <div onclick="toggleSubcatExpand('${escapeHtml(sc)}')" style="border:1.5px solid ${val > 0 ? 'var(--pink-200)' : '#f1f5f9'};background:${val > 0 ? '#fff' : '#fafafa'};opacity:${val > 0 ? '1' : '0.72'};border-radius:12px;padding:8px 10px;margin-bottom:7px;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--text);line-height:1.35;">
+            <span class="badge" style="font-size:10px;padding:1px 6px;margin-right:4px;">${mInfo.icon} ${mInfo.macro}</span>${escapeHtml(sc)}
+          </div>
+          <div style="white-space:nowrap;text-align:right;">
+            <b style="font-size:13px;color:${val > 0 ? mInfo.color : 'var(--text-sub)'};">${yen(val)}</b>
+            ${val > 0 ? `<span style="font-size:10.5px;color:var(--text-sub);"> (${pct}%)</span>` : ''}
+          </div>
+        </div>
+        <div class="progress-track" style="height:7px;">
+          <div style="height:100%;width:${barW}%;background:${mInfo.color};border-radius:999px;"></div>
+        </div>
+        ${itemsDetailHtml}
+      </div>
+    `;
   }).join('');
+}
+
+function renderCharts() {
+  const mData = getMonthData();
+  renderSubcatBreakdown();
 
   // 2. Daily Spending Bar Chart
   const c2 = document.getElementById('dailyChart');
@@ -3009,12 +3276,15 @@ function openExpenseBreakdownModal() {
 
   const subcatEntries = Object.entries(s.subcatTotals).sort((a, b) => b[1] - a[1]);
   const subcatRowsHtml = subcatEntries.length > 0
-    ? subcatEntries.map(([sc, val]) => `
-        <div class="breakdown-row">
-          <span>・${escapeHtml(sc)}</span>
-          <b>${yen(val)}</b>
-        </div>
-      `).join('')
+    ? subcatEntries.map(([sc, val]) => {
+        const mInfo = getMacroInfo(sc);
+        return `
+          <div class="breakdown-row">
+            <span><span class="badge" style="font-size:10px;padding:1px 6px;margin-right:4px;">${mInfo.icon} ${mInfo.macro}</span>${escapeHtml(sc)}</span>
+            <b>${yen(val)}</b>
+          </div>
+        `;
+      }).join('')
     : `<div style="font-size:12px;color:var(--text-sub);">まだ変動費の明細がないよっ♪</div>`;
 
   const payRowsHtml = Object.entries(s.payTotals).map(([pay, val]) => `

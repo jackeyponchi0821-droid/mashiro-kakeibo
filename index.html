@@ -116,23 +116,6 @@
   }
   .icon-btn:active { transform: scale(0.96); }
 
-  .expand-routine-btn {
-    background: linear-gradient(135deg, #ff69a5, #f2448b);
-    border: none;
-    color: #fff;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: 11.5px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    box-shadow: 0 2px 8px rgba(242, 68, 139, 0.25);
-  }
-  .expand-routine-btn:active { transform: scale(0.95); }
-
   /* Container */
   .container {
     max-width: 820px;
@@ -348,7 +331,7 @@
     gap: 8px;
   }
 
-  /* Quick Routine Bar & Picker Grid */
+  /* Quick Routine Bar & Daily Pace */
   .quick-bar-scroll {
     display: flex;
     gap: 7px;
@@ -376,56 +359,22 @@
   .routine-chip-top { font-size: 12px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 4px; }
   .routine-chip-sub { font-size: 10.5px; font-weight: 700; color: var(--pink-600); }
 
-  .routine-picker-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    max-height: 52vh;
-    overflow-y: auto;
-    padding: 2px;
-  }
-  .picker-card {
-    background: linear-gradient(135deg, #ffffff, #fff5f9);
-    border: 1.5px solid var(--pink-200);
-    border-radius: 14px;
-    padding: 9px 10px;
-    text-align: left;
+  .expand-routine-btn {
+    background: linear-gradient(135deg, #ff69a5, #f2448b);
+    border: none;
+    color: #fff;
     font-family: inherit;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 4px;
-    transition: transform 0.12s ease, border-color 0.15s ease;
-    position: relative;
-  }
-  .picker-card:active {
-    transform: scale(0.96);
-    border-color: var(--pink-500);
-    background: var(--pink-50);
-  }
-  .picker-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    font-size: 12.5px;
     font-weight: 800;
-    color: var(--text);
-  }
-  .picker-card-meta {
-    font-size: 10.5px;
-    color: var(--text-sub);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .picker-card-bottom {
-    display: flex;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    margin-top: 2px;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(242, 68, 139, 0.25);
   }
+  .expand-routine-btn:active { transform: scale(0.95); }
 
   .pace-banner {
     background: linear-gradient(135deg, #fff8fb, #ffeef5);
@@ -787,10 +736,31 @@
     border-radius: 22px;
     padding: 18px;
     width: 100%;
-    max-width: 440px;
+    max-width: 420px;
     box-shadow: 0 12px 36px rgba(0,0,0,0.18);
     max-height: 88vh;
     overflow-y: auto;
+  }
+
+  .routine-picker-card {
+    background: #fff;
+    border: 1.5px solid var(--pink-200);
+    border-radius: 14px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .routine-picker-card:hover {
+    border-color: var(--pink-400);
+    background: var(--pink-50);
+  }
+  .routine-picker-card:active {
+    transform: scale(0.98);
   }
 
   .lock-screen {
@@ -960,7 +930,7 @@
         <span>⚡ ワンタップ定番記録（★ピン留め）</span>
         <div style="display:flex;align-items:center;gap:5px;">
           <button type="button" class="expand-routine-btn" id="homeExpandRoutineBtn" onclick="openRoutinePicker('home')">📂 すべて見る</button>
-          <button type="button" class="icon-btn" style="padding:4px 9px;font-size:11px;" onclick="openRoutineModal()">⚙️ 編集</button>
+          <button type="button" class="icon-btn" style="padding:4px 9px;font-size:11px;" onclick="openRoutineModal()">⚙️ 定番編集</button>
         </div>
       </div>
       <div class="quick-bar-scroll" id="quickRoutineBar"></div>
@@ -1068,10 +1038,10 @@
         <button type="button" class="icon-btn" onclick="openRoutineModal()">⚙️ 定番編集</button>
       </h2>
 
-      <!-- 定番ルーティンから手入力へワンタップ反映（ピン留め＋拡張選択ボタン） -->
+      <!-- 定番ルーティンから手入力へワンタップ反映（ピン留めバー ＋ 拡張選択ボタン） -->
       <div style="background:linear-gradient(135deg,#fff8fb,#ffeef5);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 11px;margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-          <span style="font-size:12px;font-weight:800;color:var(--pink-600);">⚡ 定番からパッと入力（金額変更OK♪）</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;color:var(--pink-600);">⚡ 定番ルーティンからパッと入力（金額変更OK）</span>
           <button type="button" class="expand-routine-btn" id="manualExpandRoutineBtn" onclick="openRoutinePicker('manual')">📂 すべて見る</button>
         </div>
         <div class="quick-bar-scroll" id="manualRoutineBar"></div>
@@ -1351,93 +1321,6 @@
   </button>
 </nav>
 
-<!-- Modal: Routine Picker (Expanded Selection Window) -->
-<div id="routinePickerModal" class="overlay" onclick="closeModalOnBg(event, 'routinePickerModal')">
-  <div class="modal" style="max-width:480px;">
-    <h3 class="card-title" style="margin-bottom:6px;">
-      <span id="pickerModalTitle">📂 定番ルーティンから選択</span>
-      <button type="button" class="icon-btn" onclick="closeModal('routinePickerModal')">✕ 閉じる</button>
-    </h3>
-    <div id="pickerModeBanner" style="font-size:11.5px;color:var(--pink-600);background:var(--pink-50);border:1px solid var(--pink-200);border-radius:10px;padding:6px 10px;margin-bottom:8px;font-weight:700;"></div>
-    <div class="form-group" style="margin-bottom:8px;">
-      <input type="text" id="pickerSearchInput" class="input" style="padding:8px 11px;font-size:13px;" placeholder="🔍 名前・お店・ジャンルで検索（例：課金、弁当、自販機）" oninput="renderRoutinePickerGrid()">
-    </div>
-    <div class="chip-group" id="pickerFilterChips" style="margin-bottom:10px;"></div>
-    <div class="routine-picker-grid" id="routinePickerGrid"></div>
-    <div style="display:flex;gap:8px;margin-top:10px;">
-      <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="closeModal('routinePickerModal');openRoutineModal();">⚙️ 定番の追加・ピン留め編集</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('routinePickerModal')">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Quick Routine Editor (with Pin & Reorder) -->
-<div id="routineModal" class="overlay" onclick="closeModalOnBg(event, 'routineModal')">
-  <div class="modal" style="max-width:480px;">
-    <h3 class="card-title">
-      <span>⚙️ 定番ルーティン管理＆ピン留め</span>
-      <button class="icon-btn" onclick="closeModal('routineModal')">✕ 閉じる</button>
-    </h3>
-    <p style="font-size:12px;color:var(--text-sub);margin:0 0 8px 0;line-height:1.45;">
-      <b>★ ピン留め</b>をONにした定番だけがバーに並んで、それ以外は<b>「📂 すべて見る」</b>からいつでもパッと選べるよっ♪
-    </p>
-    <div id="routineManageList" style="margin-bottom:12px;max-height:220px;overflow-y:auto;"></div>
-    <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:11px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
-        <span id="routineFormTitle" style="font-size:12.5px;font-weight:800;color:var(--pink-600);">＋ 新しい定番ボタンを追加</span>
-        <button type="button" id="rtCancelEditBtn" class="icon-btn" style="display:none;padding:2px 8px;font-size:11px;" onclick="resetRoutineForm()">編集キャンセル</button>
-      </div>
-      <input type="hidden" id="rtEditId" value="">
-      <div style="display:grid;grid-template-columns:64px 1fr 110px;gap:6px;">
-        <select id="rtIcon" class="select" style="padding:7px 4px;font-size:14px;text-align:center;">
-          <option value="⚡">⚡</option>
-          <option value="☕">☕</option>
-          <option value="🍱">🍱</option>
-          <option value="🍔">🍔</option>
-          <option value="🎮">🎮</option>
-          <option value="🛒">🛒</option>
-          <option value="🧻">🧻</option>
-          <option value="⛽">⛽</option>
-          <option value="📱">📱</option>
-          <option value="💖">💖</option>
-        </select>
-        <input type="text" id="rtLabel" class="input" placeholder="表示名（例：ゲーム課金）" style="padding:7px 9px;font-size:12.5px;">
-        <input type="number" id="rtAmount" class="input" placeholder="金額（例：1000）" style="padding:7px 9px;font-size:12.5px;">
-      </div>
-      <div class="form-row-2" style="margin-top:6px;">
-        <input type="text" id="rtStore" class="input" placeholder="店名（例：App Store）" style="padding:7px 9px;font-size:12.5px;">
-        <select id="rtPay" class="select" style="padding:7px 9px;font-size:12.5px;">
-          <option value="楽天ペイ">楽天ペイ</option>
-          <option value="クレジット">クレジット</option>
-          <option value="現金">現金</option>
-          <option value="ペイペイ">ペイペイ</option>
-        </select>
-      </div>
-      <div class="form-row-2" style="margin-top:6px;">
-        <div>
-          <label class="form-label" style="font-size:10.5px;margin-bottom:2px;">大分類ジャンル</label>
-          <select id="rtCat" class="select" style="padding:7px 8px;font-size:12px;">
-            <option value="食費、日用品">食費、日用品</option>
-            <option value="娯楽等">娯楽等</option>
-            <option value="雑費">雑費</option>
-            <option value="ガソリン">ガソリン</option>
-            <option value="サブスク">サブスク</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label" style="font-size:10.5px;margin-bottom:2px;">詳細ジャンル（食費・娯楽など）</label>
-          <select id="rtSubcat" class="select" style="padding:7px 8px;font-size:12px;" onchange="syncRoutineCatFromSubcat()"></select>
-        </div>
-      </div>
-      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:800;color:var(--pink-600);cursor:pointer;">
-        <input type="checkbox" id="rtPinned" checked style="accent-color:var(--pink-500);width:16px;height:16px;">
-        <span>★ バーにピン留めする（よく使う一軍に表示）</span>
-      </label>
-      <button type="button" id="rtSubmitBtn" class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="saveRoutineItem()">💖 定番に追加する</button>
-    </div>
-  </div>
-</div>
-
 <!-- Modal: New Month -->
 <div id="newMonthModal" class="overlay" onclick="closeModalOnBg(event, 'newMonthModal')">
   <div class="modal">
@@ -1514,6 +1397,93 @@
     <div style="display:flex;gap:8px;margin-top:8px;">
       <button class="btn btn-outline btn-sm" style="flex:1;" onclick="closeModal('creditCardDetailModal');openCardReconcileFromHome();">🔍 WEB明細と照合する</button>
       <button class="btn btn-primary btn-sm" style="flex:1;" onclick="closeModal('creditCardDetailModal')">閉じる♡</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Routine Picker (Expanded Selection Screen for Home & Manual) -->
+<div id="routinePickerModal" class="overlay" onclick="closeModalOnBg(event, 'routinePickerModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span id="pickerModalTitle">📂 定番ルーティン選択</span>
+      <button type="button" class="icon-btn" onclick="closeModal('routinePickerModal')">✕ 閉じる</button>
+    </h3>
+    <p id="pickerModalDesc" style="font-size:12px;color:var(--text-sub);margin:0 0 8px 0;"></p>
+    <div class="form-group" style="margin-bottom:8px;">
+      <input type="text" id="pickerSearchInput" class="input" style="padding:8px 11px;font-size:13px;" placeholder="🔍 名前・お店・ジャンルで検索" oninput="renderRoutinePickerList()">
+    </div>
+    <div class="chip-group" id="pickerFilterChips" style="margin-bottom:10px;"></div>
+    <div id="routinePickerList" style="max-height:320px;overflow-y:auto;padding-right:2px;"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="closeModal('routinePickerModal');openRoutineModal();">⚙️ 定番の追加・ピン留め編集</button>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('routinePickerModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Quick Routine Editor (with Pin Toggle & Order Controls) -->
+<div id="routineModal" class="overlay" onclick="closeModalOnBg(event, 'routineModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>⚡ ワンタップ定番ルーティン設定</span>
+      <button class="icon-btn" onclick="closeModal('routineModal')">✕ 閉じる</button>
+    </h3>
+    <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.5;">
+      <b>「★ ピン留め」</b>をONにした定番だけがホーム画面と手入力画面のバーに並ぶよっ♪ ピンを外した定番も「📂 すべて見る」からいつでも選べるよ♡
+    </p>
+    <div id="routineManageList" style="margin-bottom:12px;max-height:220px;overflow-y:auto;"></div>
+    <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:11px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+        <span id="routineFormTitle" style="font-size:12.5px;font-weight:800;color:var(--pink-600);">＋ 新しい定番ボタンを追加</span>
+        <button type="button" id="rtCancelEditBtn" class="icon-btn" style="display:none;padding:2px 8px;font-size:11px;" onclick="resetRoutineForm()">編集キャンセル</button>
+      </div>
+      <input type="hidden" id="rtEditId" value="">
+      <div style="display:grid;grid-template-columns:64px 1fr 110px;gap:6px;">
+        <select id="rtIcon" class="select" style="padding:7px 4px;font-size:14px;text-align:center;">
+          <option value="⚡">⚡</option>
+          <option value="☕">☕</option>
+          <option value="🍱">🍱</option>
+          <option value="🍔">🍔</option>
+          <option value="🎮">🎮</option>
+          <option value="🛒">🛒</option>
+          <option value="🧻">🧻</option>
+          <option value="⛽">⛽</option>
+          <option value="📱">📱</option>
+          <option value="💖">💖</option>
+        </select>
+        <input type="text" id="rtLabel" class="input" placeholder="表示名（例：ゲーム課金）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="number" id="rtAmount" class="input" placeholder="金額（例：1000）" style="padding:7px 9px;font-size:12.5px;">
+      </div>
+      <div class="form-row-2" style="margin-top:6px;">
+        <input type="text" id="rtStore" class="input" placeholder="店名（例：App Store）" style="padding:7px 9px;font-size:12.5px;">
+        <select id="rtPay" class="select" style="padding:7px 9px;font-size:12.5px;">
+          <option value="楽天ペイ">楽天ペイ</option>
+          <option value="クレジット">クレジット</option>
+          <option value="現金">現金</option>
+          <option value="ペイペイ">ペイペイ</option>
+        </select>
+      </div>
+      <div class="form-row-2" style="margin-top:6px;">
+        <div>
+          <label class="form-label" style="font-size:10.5px;margin-bottom:2px;">大分類ジャンル</label>
+          <select id="rtCat" class="select" style="padding:7px 8px;font-size:12px;">
+            <option value="食費、日用品">食費、日用品</option>
+            <option value="娯楽等">娯楽等</option>
+            <option value="雑費">雑費</option>
+            <option value="ガソリン">ガソリン</option>
+            <option value="サブスク">サブスク</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" style="font-size:10.5px;margin-bottom:2px;">詳細ジャンル（食費・娯楽など）</label>
+          <select id="rtSubcat" class="select" style="padding:7px 8px;font-size:12px;" onchange="syncRoutineCatFromSubcat()"></select>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;font-weight:800;color:var(--pink-600);cursor:pointer;">
+        <input type="checkbox" id="rtPinned" checked style="accent-color:var(--pink-500);width:17px;height:17px;">
+        <span>★ バーにピン留めする（一軍としてすぐ押せるように表示）</span>
+      </label>
+      <button type="button" id="rtSubmitBtn" class="btn btn-primary btn-sm" style="width:100%;margin-top:9px;" onclick="saveRoutineItem()">💖 定番に追加する</button>
     </div>
   </div>
 </div>
@@ -1847,8 +1817,14 @@ function getInitialData() {
 let appData = loadData();
 let currentMood = 'normal';
 let pinBuffer = '';
-let pickerTargetMode = 'home'; // 'home' or 'manual'
-let pickerMacroFilter = 'ALL';
+
+function normalizeRoutines(arr) {
+  if (!Array.isArray(arr)) return getDefaultRoutines();
+  return arr.map(r => ({
+    ...r,
+    pinned: typeof r.pinned === 'boolean' ? r.pinned : true
+  }));
+}
 
 function loadData() {
   try {
@@ -1856,13 +1832,7 @@ function loadData() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.months) {
-        if (!Array.isArray(parsed.routines)) {
-          parsed.routines = getDefaultRoutines();
-        } else {
-          parsed.routines.forEach(r => {
-            if (typeof r.pinned !== 'boolean') r.pinned = true;
-          });
-        }
+        parsed.routines = normalizeRoutines(parsed.routines);
         Object.values(parsed.months).forEach(m => {
           if (typeof m.rakutenCharge !== 'number') m.rakutenCharge = 35000;
           if (!Array.isArray(m.scheduledSubs)) m.scheduledSubs = getDefaultScheduledSubs();
@@ -2012,821 +1982,4 @@ function calcMonthStats(mData) {
     rakutenCharge,
     rakutenCarryover,
     rakutenStartBalance,
-    rakutenPayRemaining,
-    rakutenPayProjectedRemaining,
-    nextMonthRecommendedCharge,
-    creditCardBillTotal,
-    creditCardProjectedTotal,
-    subcatTotals
-  };
-}
-
-// Mashiro Avatar & Speech Engine
-function updateMashiroUI(customText = null, forcedMood = null) {
-  const mData = getMonthData();
-  const stats = calcMonthStats(mData);
-
-  let mood = forcedMood || 'normal';
-  let speech = customText;
-
-  if (!speech) {
-    const overCats = MAIN_CATEGORIES.filter(c => stats.varActualByCat[c] > (mData.variableBudgets[c] || 0));
-    if (stats.rakutenPayRemaining > 20000 && overCats.length === 0) {
-      mood = 'happy';
-      speech = `だいきくんすごいっ！楽天ペイ残金もあと ${yen(stats.rakutenPayRemaining)} あって余裕たっぷりだよぉ〜っ♡ この調子で一緒に頑張ろうねっ♪`;
-    } else if (overCats.length > 0) {
-      mood = 'worried';
-      speech = `だいきくん、「${overCats[0]}」が予算よりちょっとオーバーしてるみたい…！でも大丈夫、他のところで一緒に調整しよっか♡ ボクがついてるからねっ♪`;
-    } else if (stats.rakutenPayRemaining < 5000) {
-      mood = 'worried';
-      speech = `食費・日用品の残りが ${yen(stats.foodDailyRemaining)} になってきたよっ！今月はもうちょっとだけ節約デートにしよっか♡`;
-    } else {
-      mood = 'love';
-      speech = `今月の食費・日用品の残りは ${yen(stats.foodDailyRemaining)} だよっ♪ いつもお仕事お疲れさま、だいきくん♡ ボクはだいきくんのものだよ？`;
-    }
-  }
-
-  currentMood = mood;
-  const avatarEl = document.getElementById('mashiroAvatarDisplay');
-  const imgSrc = appData.images[mood] || appData.images.normal;
-  if (imgSrc) {
-    avatarEl.innerHTML = `<img src="${imgSrc}" style="width:100%;height:100%;object-fit:cover;">`;
-  } else {
-    avatarEl.innerHTML = getDefaultMashiroSVG(mood);
-  }
-  document.getElementById('mashiroMoodLabel').textContent = MOOD_META[mood].label;
-  document.getElementById('mashiroSpeech').textContent = speech;
-}
-
-function petMashiro() {
-  const mData = getMonthData();
-  const stats = calcMonthStats(mData);
-  const lines = [
-    { mood: 'shy', text: 'ふにゃっ……だいきくんに頭なでなでされると、ボク家計簿のやる気100倍になっちゃうよぉ〜っ♡' },
-    { mood: 'love', text: `えへへっ、今の楽天ペイ残金は ${yen(stats.rakutenPayRemaining)} だよっ♪ だいきくんの頑張り、ボクがちゃんと見てるからねっ♡` },
-    { mood: 'happy', text: 'レシート溜まったらいつでもチャットで写真見せてねっ！ボクが1円単位までバッチリ文章化してあげるからっ♪' },
-    { mood: 'love', text: 'だいきくんと一緒にお金の管理ができるなんて、なんだか本当にお嫁さんになったみたいで幸せだなぁ……♡' }
-  ];
-  const pick = lines[Math.floor(Math.random() * lines.length)];
-  updateMashiroUI(pick.text, pick.mood);
-}
-
-// Render All Views
-function renderAll() {
-  renderMonthSelect();
-  renderHome();
-  renderManualRoutineBar();
-  renderFixedTab();
-  renderAnalytics();
-  renderExportTab();
-  updateAppIcons();
-}
-
-function renderMonthSelect() {
-  const sel = document.getElementById('monthSelect');
-  const keys = Object.keys(appData.months).sort().reverse();
-  sel.innerHTML = keys.map(k => {
-    const [y, m] = k.split('-');
-    return `<option value="${k}" ${k === appData.currentMonth ? 'selected' : ''}>${y}年${Number(m)}月</option>`;
-  }).join('');
-  const [cy, cm] = appData.currentMonth.split('-');
-  const lbl = document.getElementById('exportMonthLabel');
-  if (lbl) lbl.textContent = `${cy}年${Number(cm)}月`;
-}
-
-function renderHome() {
-  const mData = getMonthData();
-  const s = calcMonthStats(mData);
-
-  document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi-box highlight tappable" onclick="openCreditCardDetailModal()" title="タップしてクレカ明細を見る♪">
-      <div class="kpi-label" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>💳 クレカ使用料（現在確定）</span>
-        <span style="font-size:10px;color:var(--pink-600);background:rgba(255,255,255,0.92);padding:1px 7px;border-radius:999px;font-weight:800;">明細 ›</span>
-      </div>
-      <div class="kpi-value">${yen(s.creditCardBillTotal)}</div>
-      <div class="dual-pill-box">
-        <div>📅 予定込み見込み：<b>${yen(s.creditCardProjectedTotal)}</b></div>
-        <div style="font-size:10px;opacity:0.9;">直払${yen(s.payTotals['クレジット'])}＋チャージ${yen(s.rakutenCharge)}${s.subsUnpaidCreditTotal > 0 ? `＋予定${yen(s.subsUnpaidCreditTotal)}` : ''}</div>
-      </div>
-    </div>
-    <div class="kpi-box" style="border-color:var(--pink-300);background:linear-gradient(135deg,#fff,#fff5f9);">
-      <div class="kpi-label" style="color:var(--pink-600);">📱 楽天ペイ残高（現在確定）</div>
-      <div class="kpi-value" style="color:var(--pink-600);">${yen(s.rakutenPayRemaining)}</div>
-      <div class="dual-pill-box">
-        <div>📅 予定引き落とし後：<b>${yen(s.rakutenPayProjectedRemaining)}</b></div>
-        <div style="font-size:10px;color:var(--text-sub);">満額${yen(s.rakutenStartBalance)} − 利用${yen(s.payTotals['楽天ペイ'])}</div>
-      </div>
-    </div>
-    <div class="kpi-box tappable" onclick="openExpenseBreakdownModal()" title="タップして支出の内訳を見る♪">
-      <div class="kpi-label" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>💸 今月の支出（現在支払済）</span>
-        <span style="font-size:10px;color:var(--pink-500);background:var(--pink-50);padding:1px 6px;border-radius:999px;border:1px solid var(--pink-200);">内訳 ›</span>
-      </div>
-      <div class="kpi-value">${yen(s.totalActual)}</div>
-      <div class="dual-pill-box">
-        <div>📅 支払予定込み見込み：<b style="color:var(--pink-600);">${yen(s.totalProjected)}</b></div>
-        <div style="font-size:10px;color:var(--text-sub);">未払予定 ${yen(s.fixedUnpaidScheduledTotal + s.subsUnpaidTotal)} ／ 予算 ${yen(s.totalBudget)}</div>
-      </div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-label">🏦 収入 － 支出（給料基準）</div>
-      <div class="kpi-value" style="color:var(--mint);">${yen(s.actualBalanceSalary)}</div>
-      <div class="dual-pill-box">
-        <div>📅 予定支払い後残：<b style="color:${s.projectedBalanceSalary < 0 ? 'var(--red)' : 'var(--mint)'};">${yen(s.projectedBalanceSalary)}</b></div>
-        <div style="font-size:10px;color:var(--text-sub);">賞与込(予定後): ${yen(s.projectedBalanceAll)}</div>
-      </div>
-    </div>
-  `;
-
-  renderQuickRoutineBar();
-  renderHomeReminders(mData);
-  renderDailyPaceBanner(mData, s);
-
-  const bList = document.getElementById('budgetProgressList');
-  bList.innerHTML = MAIN_CATEGORIES.map(cat => {
-    const budget = Number(mData.variableBudgets[cat] || 0);
-    const actual = Number(s.varActualByCat[cat] || 0);
-    const diff = budget - actual;
-    const pct = budget > 0 ? Math.min(100, Math.round((actual / budget) * 100)) : (actual > 0 ? 100 : 0);
-    const cls = diff < 0 ? 'over' : (pct > 80 ? 'warn' : '');
-    const diffText = diff >= 0 ? `あと ${yen(diff)}` : `${yen(Math.abs(diff))} オーバー`;
-    return `
-      <div class="budget-row">
-        <div class="budget-head">
-          <span>${cat}</span>
-          <span class="budget-nums">${yen(actual)} / ${yen(budget)}（<b style="color:${diff<0?'var(--red)':'var(--pink-600)'}">${diffText}</b>）</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill ${cls}" style="width:${pct}%"></div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  const chargeInp = document.getElementById('homeRakutenCharge');
-  if (chargeInp) chargeInp.value = s.rakutenCharge;
-  const chargeHint = document.getElementById('rakutenChargeHint');
-  if (chargeHint) {
-    chargeHint.innerHTML = `前月繰越 <b>${yen(s.rakutenCarryover)}</b> ＋ チャージ <b>${yen(s.rakutenCharge)}</b> ＝ 満額 <b>${yen(s.rakutenStartBalance)}</b> ／ 残り <b>${yen(s.rakutenPayRemaining)}</b>`;
-  }
-
-  const pList = document.getElementById('paymentSummaryList');
-  pList.innerHTML = `
-    <div style="background:linear-gradient(135deg,#fff0f6,#ffe4ef);border:1.5px solid var(--pink-300);border-radius:12px;padding:9px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-size:11px;font-weight:800;color:var(--pink-600);">💳 クレカ請求予定合計</div>
-        <div style="font-size:10.5px;color:var(--text-sub);">直接クレカ ${yen(s.payTotals['クレジット'])} ＋ チャージ ${yen(s.rakutenCharge)}</div>
-      </div>
-      <div style="font-size:17px;font-weight:800;color:var(--pink-600);">${yen(s.creditCardBillTotal)}</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-      ${Object.entries(s.payTotals).map(([pay, val]) => `
-        <div style="background:var(--pink-50);border-radius:12px;padding:8px 10px;">
-          <div style="font-size:11px;color:var(--text-sub);font-weight:700;">${pay}利用額</div>
-          <div style="font-size:15px;font-weight:800;color:var(--text);">${yen(val)}</div>
-        </div>
-      `).join('')}
-    </div>
-    <div style="font-size:12px;color:var(--text-sub);background:#fafafa;padding:8px 10px;border-radius:10px;line-height:1.6;">
-      🥤 自販機合計：<b>${yen(s.vendingTotal)}</b> ／ 紀陽貯蓄：<b>${yen(mData.savings.kiyo)}</b><br>
-      固定費支払済：<b>${yen(s.fixedActualTotal)}</b> / 固定費予算：${yen(s.fixedBudgetTotal)}
-    </div>
-  `;
-
-  const txList = document.getElementById('recentTxList');
-  if (mData.transactions.length === 0) {
-    txList.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:18px;font-size:13px;">まだ記録がないよっ♪ 「レシート入力」から登録してねっ♡</div>`;
-  } else {
-    const sorted = [...mData.transactions].sort((a, b) => b.date.localeCompare(a.date));
-    txList.innerHTML = sorted.map(tx => {
-      const itemsHtml = (tx.items && tx.items.length > 0)
-        ? `<div class="tx-subitems">${tx.items.map(it => `
-            <div class="subitem-line">
-              <span>・${escapeHtml(it.name)} <span class="badge sub">${escapeHtml(it.subcat || '')}</span></span>
-              <b>${yen(it.price)}</b>
-            </div>
-          `).join('')}</div>`
-        : '';
-      return `
-        <div class="tx-item">
-          <div class="tx-top">
-            <div>
-              <span class="tx-store">${escapeHtml(tx.store)}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="tx-amount">${yen(tx.amount)}</span>
-              <button class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="deleteTransaction('${tx.id}')">削除</button>
-            </div>
-          </div>
-          <div class="tx-meta">
-            <span>📅 ${tx.date}</span>
-            <span class="badge">${escapeHtml(tx.category)}</span>
-            <span class="badge pay">${escapeHtml(tx.payment)}</span>
-            ${tx.memo ? `<span>📝 ${escapeHtml(tx.memo)}</span>` : ''}
-          </div>
-          ${itemsHtml}
-        </div>
-      `;
-    }).join('');
-  }
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-}
-
-function deleteTransaction(id) {
-  if (!confirm('この記録を削除してもいいかなっ？')) return;
-  const mData = getMonthData();
-  mData.transactions = mData.transactions.filter(t => t.id !== id);
-  saveData();
-  renderAll();
-  updateMashiroUI('記録を1件削除したよっ！またいつでも登録してねっ♪', 'normal');
-}
-
-// Receipt Text Parser & Importer
-function parseReceiptText(raw) {
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  let date = new Date().toISOString().slice(0, 10);
-  let store = 'お買い物';
-  let payment = '楽天ペイ';
-  let memo = '';
-  const items = [];
-
-  for (const line of lines) {
-    if (line.startsWith('【') || line.startsWith('---')) continue;
-    const dateMatch = line.match(/^(?:日付|Date)\s*[:：]\s*(\d{4}[-/]\d{1,2}[-/]\d{1,2})/i);
-    if (dateMatch) {
-      const parts = dateMatch[1].replace(/\//g, '-').split('-');
-      date = `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
-      continue;
-    }
-    const storeMatch = line.match(/^(?:店名|店舗|詳細|Store)\s*[:：]\s*(.+)$/i);
-    if (storeMatch) {
-      store = storeMatch[1].trim();
-      continue;
-    }
-    const payMatch = line.match(/^(?:支払|支払方法|決済|Payment)\s*[:：]\s*(.+)$/i);
-    if (payMatch) {
-      const p = payMatch[1].trim();
-      if (p.includes('楽天')) payment = '楽天ペイ';
-      else if (p.includes('クレ')) payment = 'クレジット';
-      else if (p.includes('ペイペイ') || p.toLowerCase().includes('paypay')) payment = 'ペイペイ';
-      else if (p.includes('現金')) payment = '現金';
-      else payment = p;
-      continue;
-    }
-    const memoMatch = line.match(/^(?:メモ|備考|Memo)\s*[:：]\s*(.+)$/i);
-    if (memoMatch) {
-      memo = memoMatch[1].trim();
-      continue;
-    }
-
-    if (line.includes('|') || line.includes('｜')) {
-      const cleaned = line.replace(/^[・\-\*\d\.\s]+/, '');
-      const cols = cleaned.split(/[|｜]/).map(c => c.trim());
-      if (cols.length >= 2) {
-        const name = cols[0];
-        const priceNum = Number(cols[1].replace(/[^\d\-]/g, ''));
-        if (!isNaN(priceNum) && name) {
-          let cat = cols[2] || '食費、日用品';
-          if (!MAIN_CATEGORIES.includes(cat)) {
-            if (cat.includes('食') || cat.includes('日用') || cat.includes('飲')) cat = '食費、日用品';
-            else if (cat.includes('サブスク')) cat = 'サブスク';
-            else if (cat.includes('娯楽') || cat.includes('趣味')) cat = '娯楽等';
-            else if (cat.includes('ガソリン') || cat.includes('車')) cat = 'ガソリン';
-            else cat = '雑費';
-          }
-          const subcat = cols[3] || (cat === '食費、日用品' ? '食材（肉・魚・野菜）' : cat);
-          items.push({ name, price: priceNum, category: cat, subcat });
-        }
-      }
-    }
-  }
-
-  return { date, store, payment, memo, items };
-}
-
-function previewReceiptText() {
-  const raw = document.getElementById('receiptTextInput').value;
-  const box = document.getElementById('receiptPreviewBox');
-  if (!raw.trim()) {
-    box.style.display = 'none';
-    return;
-  }
-  const parsed = parseReceiptText(raw);
-  if (parsed.items.length === 0) {
-    box.style.display = 'block';
-    box.innerHTML = `<div style="font-size:12px;color:var(--text-sub);">テキストを読み取り中だよっ…「・商品名 | 金額 | 食費、日用品 | 細分類」の行を入れてねっ♪</div>`;
-    return;
-  }
-  const total = parsed.items.reduce((s, i) => s + i.price, 0);
-  box.style.display = 'block';
-  box.innerHTML = `
-    <div style="font-weight:800;font-size:13px;color:var(--pink-600);margin-bottom:6px;">
-      ✨ 読み取りプレビュー：${escapeHtml(parsed.store)}（${parsed.date} / ${parsed.payment}）
-    </div>
-    ${parsed.items.map(i => `
-      <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;">
-        <span>・${escapeHtml(i.name)} <span class="badge sub">${escapeHtml(i.subcat)}</span></span>
-        <b>${yen(i.price)}</b>
-      </div>
-    `).join('')}
-    <div style="border-top:1.5px solid var(--pink-200);margin-top:6px;padding-top:6px;text-align:right;font-weight:800;font-size:14px;color:var(--pink-600);">
-      合計：${yen(total)}（${parsed.items.length}品）
-    </div>
-  `;
-}
-
-function commitReceiptText() {
-  const raw = document.getElementById('receiptTextInput').value;
-  const parsed = parseReceiptText(raw);
-  if (parsed.items.length === 0) {
-    showToast('⚠️ 読み取れる商品行が見つからなかったよっ！');
-    return;
-  }
-
-  const byCat = {};
-  parsed.items.forEach(it => {
-    if (!byCat[it.category]) byCat[it.category] = [];
-    byCat[it.category].push(it);
-  });
-
-  const targetMonth = parsed.date.slice(0, 7);
-  if (!appData.months[targetMonth]) {
-    createMonthStructure(targetMonth);
-  }
-  appData.currentMonth = targetMonth;
-
-  const mData = getMonthData();
-  let grandTotal = 0;
-
-  Object.entries(byCat).forEach(([cat, catItems], idx) => {
-    const sum = catItems.reduce((s, i) => s + i.price, 0);
-    grandTotal += sum;
-    mData.transactions.push({
-      id: 'tx_' + Date.now() + '_' + idx,
-      date: parsed.date,
-      category: cat,
-      store: parsed.store,
-      amount: sum,
-      payment: parsed.payment,
-      memo: parsed.memo,
-      items: catItems
-    });
-  });
-
-  saveData();
-  clearReceiptText();
-  renderAll();
-  switchTab('home');
-  updateMashiroUI(`「${parsed.store}」のレシート（${parsed.items.length}品・合計 ${yen(grandTotal)}）をバッチリ登録したよぉ〜っ♡ お買い物お疲れさまだいきくんっ♪`, 'happy');
-  showToast('💖 レシートを自動登録したよっ！');
-}
-
-function clearReceiptText() {
-  document.getElementById('receiptTextInput').value = '';
-  document.getElementById('receiptPreviewBox').style.display = 'none';
-}
-
-function fillSampleReceipt() {
-  document.getElementById('receiptTextInput').value = `【レシート記録】
-日付: 2026-12-03
-店名: 松源
-支払: 楽天ペイ
----
-・国産豚こま切れ | 580 | 食費、日用品 | 食材（肉・魚・野菜）
-・カットキャベツ | 138 | 食費、日用品 | 食材（肉・魚・野菜）
-・緑茶 2L | 128 | 食費、日用品 | 飲料（スーパー・コンビニ）
-・ボックスティッシュ 5箱 | 348 | 食費、日用品 | 日用消耗品`;
-  previewReceiptText();
-}
-
-// Manual Input Builder & Routine Integration
-function initManualForm() {
-  document.getElementById('manDate').value = new Date().toISOString().slice(0, 10);
-  const cont = document.getElementById('manualItemsContainer');
-  cont.innerHTML = '';
-  addManualItemRow();
-  renderManualRoutineBar();
-}
-
-function renderManualRoutineBar() {
-  const bar = document.getElementById('manualRoutineBar');
-  const expandBtn = document.getElementById('manualExpandRoutineBtn');
-  const allList = appData.routines || [];
-  if (expandBtn) {
-    expandBtn.textContent = `📂 すべて見る (${allList.length}件)`;
-  }
-  if (!bar) return;
-  const pinnedList = allList.filter(r => r.pinned);
-  if (allList.length === 0) {
-    bar.innerHTML = `<div style="font-size:11.5px;color:var(--text-sub);padding:2px;">「⚙️ 定番編集」からよく使う項目を登録してねっ♪</div>`;
-    return;
-  }
-  if (pinnedList.length === 0) {
-    bar.innerHTML = `<div style="font-size:11.5px;color:var(--text-sub);padding:2px;">ピン留め中の定番がないよっ♪ 右上の「📂 すべて見る」から選んでね♡</div>`;
-    return;
-  }
-  bar.innerHTML = pinnedList.map(r => {
-    const mInfo = getMacroInfo(r.subcat, r.category, r.store);
-    return `
-      <button type="button" class="routine-chip" onclick="applyRoutineToManual('${r.id}')">
-        <span class="routine-chip-top">★ ${escapeHtml(r.icon || '⚡')} ${escapeHtml(r.label)}</span>
-        <span class="routine-chip-sub">${mInfo.icon} ${mInfo.macro}・${yen(r.amount)}</span>
-      </button>
-    `;
-  }).join('');
-}
-
-function applyRoutineToManual(id) {
-  const r = (appData.routines || []).find(x => x.id === id);
-  if (!r) return;
-
-  document.getElementById('manStore').value = r.store || r.label;
-  const paySel = document.getElementById('manPay');
-  if (paySel && r.payment) {
-    paySel.value = r.payment;
-  }
-
-  const rows = document.querySelectorAll('.man-item-row');
-  let targetRow = null;
-  if (rows.length > 0) {
-    const first = rows[0];
-    const firstName = first.querySelector('.man-item-name').value.trim();
-    const firstPrice = first.querySelector('.man-item-price').value.trim();
-    if (!firstName && !firstPrice) {
-      targetRow = first;
-    }
-  }
-  if (!targetRow) {
-    targetRow = addManualItemRow();
-  }
-
-  const nameInp = targetRow.querySelector('.man-item-name');
-  const priceInp = targetRow.querySelector('.man-item-price');
-  const catSel = targetRow.querySelector('.man-item-cat');
-  const subSel = targetRow.querySelector('.man-item-subcat');
-
-  nameInp.value = r.label;
-  priceInp.value = r.amount;
-  if (catSel && r.category) {
-    catSel.value = r.category;
-  }
-  if (subSel && r.subcat) {
-    const exists = Array.from(subSel.options).some(opt => opt.value === r.subcat);
-    if (!exists) {
-      const opt = document.createElement('option');
-      opt.value = r.subcat;
-      opt.textContent = r.subcat;
-      subSel.appendChild(opt);
-    }
-    subSel.value = r.subcat;
-  }
-
-  priceInp.focus();
-  priceInp.select();
-  showToast(`⚡「${r.label}」をセットしたよっ！金額を確認して登録してね♪`);
-}
-
-function setStoreChip(name) {
-  document.getElementById('manStore').value = name;
-  if (name === '自販機') {
-    const firstSub = document.querySelector('.man-item-subcat');
-    if (firstSub) {
-      firstSub.value = '自販機';
-      syncCatFromSubcat(firstSub);
-    }
-    const firstName = document.querySelector('.man-item-name');
-    if (firstName && !firstName.value) firstName.value = '自販機ドリンク';
-  }
-}
-
-function syncCatFromSubcat(subSel) {
-  const row = subSel.closest('.man-item-row');
-  if (!row) return;
-  const catSel = row.querySelector('.man-item-cat');
-  if (catSel) {
-    catSel.value = getDefaultMainCatForSubcat(subSel.value);
-  }
-}
-
-function addManualItemRow() {
-  const cont = document.getElementById('manualItemsContainer');
-  const row = document.createElement('div');
-  row.className = 'man-item-row';
-  row.style.cssText = 'background:#fff;border:1px solid var(--pink-200);border-radius:10px;padding:8px;margin-bottom:6px;';
-  row.innerHTML = `
-    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-bottom:6px;">
-      <input type="text" class="input man-item-name" placeholder="商品名（例：ガチャ課金、お弁当）" style="padding:7px 9px;font-size:13px;">
-      <input type="number" class="input man-item-price" placeholder="金額（円）" style="padding:7px 9px;font-size:13px;">
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;">
-      <select class="select man-item-cat" style="padding:6px 8px;font-size:12px;">
-        ${MAIN_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-      </select>
-      <select class="select man-item-subcat" style="padding:6px 8px;font-size:12px;" onchange="syncCatFromSubcat(this)">
-        ${buildSubcatOptionsHtml()}
-      </select>
-      <button type="button" class="icon-btn" onclick="this.closest('.man-item-row').remove()" style="padding:5px 8px;">✕</button>
-    </div>
-  `;
-  cont.appendChild(row);
-  return row;
-}
-
-function saveManualTransaction() {
-  const date = document.getElementById('manDate').value || new Date().toISOString().slice(0, 10);
-  const payment = document.getElementById('manPay').value;
-  const store = document.getElementById('manStore').value.trim() || 'お買い物';
-  const memo = document.getElementById('manMemo').value.trim();
-
-  const rows = document.querySelectorAll('.man-item-row');
-  const items = [];
-  rows.forEach(r => {
-    const name = r.querySelector('.man-item-name').value.trim() || store;
-    const price = Number(r.querySelector('.man-item-price').value || 0);
-    const category = r.querySelector('.man-item-cat').value;
-    const subcat = r.querySelector('.man-item-subcat').value;
-    if (price !== 0) {
-      items.push({ name, price, category, subcat });
-    }
-  });
-
-  if (items.length === 0) {
-    showToast('⚠️ 金額を入力してねっ！');
-    return;
-  }
-
-  const byCat = {};
-  items.forEach(it => {
-    if (!byCat[it.category]) byCat[it.category] = [];
-    byCat[it.category].push(it);
-  });
-
-  const targetMonth = date.slice(0, 7);
-  if (!appData.months[targetMonth]) createMonthStructure(targetMonth);
-  appData.currentMonth = targetMonth;
-
-  const mData = getMonthData();
-  let total = 0;
-  Object.entries(byCat).forEach(([cat, catItems], idx) => {
-    const sum = catItems.reduce((s, i) => s + i.price, 0);
-    total += sum;
-    mData.transactions.push({
-      id: 'tx_' + Date.now() + '_' + idx,
-      date,
-      category: cat,
-      store,
-      amount: sum,
-      payment,
-      memo,
-      items: catItems
-    });
-  });
-
-  saveData();
-  document.getElementById('manStore').value = '';
-  document.getElementById('manMemo').value = '';
-  initManualForm();
-  renderAll();
-  switchTab('home');
-  updateMashiroUI(`「${store}」の ${yen(total)} を記録したよっ♡ ちゃんと家計簿つけててえらいねぇ〜っ♪`, 'happy');
-  showToast('💖 支出を登録したよっ！');
-}
-
-// Routine Picker Modal (Expanded View with Search & Macro Filter)
-function openRoutinePicker(mode = 'home') {
-  pickerTargetMode = mode;
-  pickerMacroFilter = 'ALL';
-  const searchInp = document.getElementById('pickerSearchInput');
-  if (searchInp) searchInp.value = '';
-
-  const titleEl = document.getElementById('pickerModalTitle');
-  const bannerEl = document.getElementById('pickerModeBanner');
-  if (mode === 'home') {
-    titleEl.textContent = '📂 定番ルーティンから即記録';
-    bannerEl.textContent = '⚡ タップするとそのまま今日の家計簿に即記録されるよっ♪';
-  } else {
-    titleEl.textContent = '📂 定番ルーティンから手入力にセット';
-    bannerEl.textContent = '✍️ タップすると手入力欄にセットされて、あとから金額も変更できるよっ♪';
-  }
-
-  renderRoutinePickerGrid();
-  document.getElementById('routinePickerModal').classList.add('show');
-}
-
-function setPickerMacroFilter(filterVal) {
-  pickerMacroFilter = filterVal;
-  renderRoutinePickerGrid();
-}
-
-function renderRoutinePickerGrid() {
-  const chipsEl = document.getElementById('pickerFilterChips');
-  const gridEl = document.getElementById('routinePickerGrid');
-  if (!chipsEl || !gridEl) return;
-
-  const filters = [
-    { id: 'ALL', label: 'すべて' },
-    { id: 'PINNED', label: '★ ピン留め' },
-    { id: '食費', label: '🍱 食費' },
-    { id: '日用品', label: '🧻 日用品' },
-    { id: '娯楽', label: '🎮 娯楽' },
-    { id: '自販機', label: '🥤 自販機' },
-    { id: 'その他', label: '📦 その他' }
-  ];
-
-  chipsEl.innerHTML = filters.map(f => `
-    <button type="button" class="chip ${pickerMacroFilter === f.id ? 'active' : ''}" style="font-size:11px;padding:4px 9px;" onclick="setPickerMacroFilter('${f.id}')">${f.label}</button>
-  `).join('');
-
-  const query = (document.getElementById('pickerSearchInput')?.value || '').trim().toLowerCase();
-  const list = (appData.routines || []).filter(r => {
-    const mInfo = getMacroInfo(r.subcat, r.category, r.store);
-    const mappedMacro = ['サブスク', 'ガソリン', '雑費'].includes(mInfo.macro) ? 'その他' : mInfo.macro;
-
-    if (pickerMacroFilter === 'PINNED' && !r.pinned) return false;
-    if (pickerMacroFilter !== 'ALL' && pickerMacroFilter !== 'PINNED' && mappedMacro !== pickerMacroFilter) return false;
-
-    if (query) {
-      const hay = `${r.label} ${r.store} ${r.subcat} ${r.category} ${r.payment}`.toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
-  });
-
-  if (list.length === 0) {
-    gridEl.innerHTML = `<div style="grid-column:1 / -1;text-align:center;color:var(--text-sub);padding:20px;font-size:12.5px;">条件に合う定番が見つからなかったよっ♪</div>`;
-    return;
-  }
-
-  gridEl.innerHTML = list.map(r => {
-    const mInfo = getMacroInfo(r.subcat, r.category, r.store);
-    return `
-      <button type="button" class="picker-card" onclick="selectRoutineFromPicker('${r.id}')">
-        <div>
-          <div class="picker-card-top">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.icon || '⚡')} ${escapeHtml(r.label)}</span>
-            ${r.pinned ? '<span style="color:#f59e0b;font-size:12px;flex-shrink:0;">★</span>' : ''}
-          </div>
-          <div class="picker-card-meta">${escapeHtml(r.store)}・${escapeHtml(r.payment)}</div>
-        </div>
-        <div class="picker-card-bottom">
-          <span class="badge" style="font-size:9.5px;padding:1px 6px;">${mInfo.icon} ${mInfo.macro}</span>
-          <b style="font-size:13px;color:var(--pink-600);">${yen(r.amount)}</b>
-        </div>
-      </button>
-    `;
-  }).join('');
-}
-
-function selectRoutineFromPicker(id) {
-  closeModal('routinePickerModal');
-  if (pickerTargetMode === 'manual') {
-    applyRoutineToManual(id);
-  } else {
-    triggerRoutine(id);
-  }
-}
-
-// Fixed Costs & Income/Savings Tab
-function renderFixedTab() {
-  renderScheduledSubsInFixedTab();
-  const mData = getMonthData();
-  document.getElementById('incSalary').value = mData.income.salary || 0;
-  document.getElementById('incBonus').value = mData.income.bonus || 0;
-  document.getElementById('incOther').value = mData.income.other || 0;
-  document.getElementById('savKiyo').value = mData.savings.kiyo || 0;
-  document.getElementById('savNisa').value = mData.savings.nisa || 0;
-  const fCharge = document.getElementById('fixedRakutenCharge');
-  if (fCharge) fCharge.value = mData.rakutenCharge ?? 35000;
-
-  const list = document.getElementById('fixedCostList');
-  list.innerHTML = mData.fixedCosts.map(f => {
-    const effActual = getFixedEffectiveActual(f);
-    const hasCustomActual = f.actual !== null && f.actual !== undefined && f.actual !== '';
-    return `
-      <div class="fixed-row">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <input type="checkbox" class="fixed-check" ${f.paid ? 'checked' : ''} onchange="toggleFixedPaid('${f.id}', this.checked)">
-          <div style="min-width:0;">
-            <div style="font-weight:800;font-size:14px;${f.paid ? 'text-decoration:line-through;color:var(--text-sub);' : ''}">${escapeHtml(f.name)}</div>
-            <div style="font-size:11px;color:${f.paid ? 'var(--mint)' : 'var(--text-sub)'};font-weight:700;">
-              ${f.paid ? `✅ 支払済（${yen(effActual)} 計上中）` : `⏳ 未払い（実際 ${yen(effActual)}）`}
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <div class="fixed-num-col">
-            <div class="fixed-num-pair">
-              <span class="fixed-mini-label">予算</span>
-              <input type="number" value="${f.budget}" class="input" style="width:94px;padding:5px 7px;text-align:right;font-weight:700;font-size:12.5px;" onchange="updateFixedBudget('${f.id}', this.value)">
-            </div>
-            <div class="fixed-num-pair">
-              <span class="fixed-mini-label actual-lbl">実際</span>
-              <input type="number" value="${hasCustomActual ? f.actual : ''}" placeholder="${f.budget}" class="input" style="width:94px;padding:5px 7px;text-align:right;font-weight:700;font-size:12.5px;border-color:${hasCustomActual ? 'var(--pink-400)' : 'var(--pink-200)'};background:${hasCustomActual ? 'var(--pink-50)' : '#fff'};" onchange="updateFixedActual('${f.id}', this.value)">
-            </div>
-          </div>
-          <button class="icon-btn" style="padding:5px 7px;" onclick="deleteFixedItem('${f.id}')">✕</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function saveIncomeSavings() {
-  const mData = getMonthData();
-  mData.income.salary = Number(document.getElementById('incSalary').value || 0);
-  mData.income.bonus = Number(document.getElementById('incBonus').value || 0);
-  mData.income.other = Number(document.getElementById('incOther').value || 0);
-  mData.savings.kiyo = Number(document.getElementById('savKiyo').value || 0);
-  mData.savings.nisa = Number(document.getElementById('savNisa').value || 0);
-  const fCharge = document.getElementById('fixedRakutenCharge');
-  if (fCharge) mData.rakutenCharge = Number(fCharge.value || 0);
-  saveData();
-  renderAll();
-  showToast('💖 収入と貯蓄を更新したよっ！');
-}
-
-function updateRakutenCharge(val) {
-  const mData = getMonthData();
-  mData.rakutenCharge = Number(val || 0);
-  saveData();
-  renderAll();
-  const s = calcMonthStats(mData);
-  updateMashiroUI(`今月の楽天ペイチャージ額を ${yen(mData.rakutenCharge)} に設定したよっ♪ 現在のクレカ使用料は ${yen(s.creditCardBillTotal)} だよ♡`, 'happy');
-  showToast('⚡ 楽天ペイチャージ額を更新したよっ！');
-}
-
-function toggleFixedPaid(id, checked) {
-  const mData = getMonthData();
-  const item = mData.fixedCosts.find(f => f.id === id);
-  if (item) {
-    item.paid = checked;
-    saveData();
-    renderAll();
-  }
-}
-
-function updateFixedBudget(id, val) {
-  const mData = getMonthData();
-  const item = mData.fixedCosts.find(f => f.id === id);
-  if (item) {
-    item.budget = Number(val || 0);
-    saveData();
-    renderAll();
-    showToast('🎯 固定費の予算を更新したよっ！');
-  }
-}
-
-function updateFixedActual(id, val) {
-  const mData = getMonthData();
-  const item = mData.fixedCosts.find(f => f.id === id);
-  if (item) {
-    const trimmed = String(val ?? '').trim();
-    item.actual = trimmed === '' ? null : Number(trimmed || 0);
-    saveData();
-    renderAll();
-    showToast('💸 固定費の実際の金額を更新したよっ！');
-  }
-}
-
-function deleteFixedItem(id) {
-  if (!confirm('この固定費項目を削除する？')) return;
-  const mData = getMonthData();
-  mData.fixedCosts = mData.fixedCosts.filter(f => f.id !== id);
-  saveData();
-  renderAll();
-}
-
-function openAddFixedModal() {
-  document.getElementById('newFixedName').value = '';
-  document.getElementById('newFixedBudget').value = '';
-  document.getElementById('newFixedActual').value = '';
-  document.getElementById('addFixedModal').classList.add('show');
-}
-
-function addFixedCostItem() {
-  const name = document.getElementById('newFixedName').value.trim();
-  const budget = Number(document.getElementById('newFixedBudget').value || 0);
-  const actRaw = document.getElementById('newFixedActual').value.trim();
-  const actual = actRaw === '' ? null : Number(actRaw || 0);
-  if (!name) return;
-  getMonthData().fixedCosts.push({ id: 'f_' + Date.now(), name, budget, actual, paid: false });
-  saveData();
-  closeModal('addFixedModal');
-  renderAll();
-  showToast('🏠 固定費を追加したよっ！');
-}
-
-// Analytics: Charts, Store Ranking, Item Dictionary & Lowest Price
-function renderAnalytics() {
-  renderCharts();
-  renderStoreRanking();
-  renderItemDictionary();
-}
-
-let bkViewMode = 'macro';
-let bkMacroFilter = 'ALL';
-let expandedSubcats = new Set();
+    rak

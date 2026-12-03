@@ -1478,9 +1478,21 @@
         <button type="button" id="rtCancelEditBtn" class="icon-btn" style="display:none;padding:2px 8px;font-size:11px;" onclick="cancelRoutineEdit()">✕ 編集をやめる</button>
       </div>
       <div style="display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;">
-        <input type="text" id="rtIcon" class="input" placeholder="⚡" maxlength="4" style="padding:7px 6px;font-size:13px;text-align:center;" title="アイコン絵文字">
+        <input type="text" id="rtIcon" class="input" placeholder="⚡" style="padding:7px 6px;font-size:16px;text-align:center;" title="アイコン絵文字" oninput="sanitizeRoutineIconInput(this)">
         <input type="text" id="rtLabel" class="input" placeholder="表示名（例：マンガ）" style="padding:7px 9px;font-size:12.5px;">
         <input type="number" id="rtAmount" class="input" placeholder="金額（例：300）" style="padding:7px 9px;font-size:12.5px;">
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+        <span style="font-size:10.5px;font-weight:700;color:var(--text-sub);">よく使うアイコン:</span>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('⚡')">⚡</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('📚')">📚</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('☕')">☕</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🍱')">🍱</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🍔')">🍔</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('⛽')">⛽</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🎮')">🎮</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🧻')">🧻</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('💖')">💖</button>
       </div>
       <div class="form-row-2" style="margin-top:6px;">
         <input type="text" id="rtStore" class="input" placeholder="店名（例：マンガ）" style="padding:7px 9px;font-size:12.5px;">
@@ -4246,6 +4258,19 @@ function renderRoutineManageList() {
   }).join('');
 }
 
+function pickRoutineEmoji(emoji) {
+  const el = document.getElementById('rtIcon');
+  if (el) el.value = emoji;
+}
+
+function sanitizeRoutineIconInput(el) {
+  if (!el || !el.value) return;
+  const chars = Array.from(el.value.trim());
+  if (chars.length > 2) {
+    el.value = chars.slice(-1)[0];
+  }
+}
+
 function startEditRoutine(id) {
   const r = (appData.routines || []).find(x => x.id === id);
   if (!r) return;
@@ -4626,37 +4651,61 @@ function openCreditCardDetailModal() {
   const s = calcMonthStats(mData);
   const creditTxs = [...mData.transactions]
     .filter(t => t.payment === 'クレジット')
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => a.date.localeCompare(b.date));
 
-  const txRowsHtml = creditTxs.length > 0
-    ? creditTxs.map(tx => `
-        <div style="background:#fff;border:1px solid var(--pink-200);border-radius:11px;padding:8px 10px;margin-bottom:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-            <div>
-              <span style="font-size:11px;color:var(--text-sub);margin-right:5px;">${tx.date}</span>
-              <b>${escapeHtml(tx.store)}</b>
-              <span class="badge" style="font-size:10px;padding:1px 6px;margin-left:4px;">${escapeHtml(tx.category)}</span>
+  const paidSubsCredit = (mData.scheduledSubs || []).filter(sub => sub.paid && sub.payment === 'クレジット');
+  const unpaidSubsCredit = (mData.scheduledSubs || []).filter(sub => !sub.paid && sub.payment === 'クレジット');
+
+  const txRowsHtml = creditTxs.length === 0
+    ? `<div style="font-size:12px;color:var(--text-sub);padding:4px 0;">直接のクレカ利用はまだないよっ♪</div>`
+    : creditTxs.map(t => {
+        const subNames = (t.items && t.items.length > 0)
+          ? t.items.map(i => i.name).join('・')
+          : '';
+        return `
+          <div class="breakdown-row" style="align-items:flex-start;border-bottom:1px dashed var(--pink-100);padding:6px 0;">
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:12.5px;">${t.date.slice(5)} ${escapeHtml(t.store)}</div>
+              <div style="font-size:11px;color:var(--text-sub);">
+                <span class="badge" style="font-size:10px;padding:1px 6px;">${escapeHtml(t.category)}</span>
+                ${subNames && subNames !== t.store ? ` ${escapeHtml(subNames)}` : ''}
+              </div>
             </div>
-            <b style="color:var(--pink-600);">${yen(tx.amount)}</b>
+            <b style="font-size:13.5px;white-space:nowrap;">${yen(t.amount)}</b>
           </div>
-          ${(tx.items && tx.items.length > 1)
-            ? `<div style="font-size:11px;color:var(--text-sub);margin-top:4px;padding-top:4px;border-top:1px dashed var(--pink-100);">
-                ${tx.items.map(it => `・${escapeHtml(it.name)}（${yen(it.price)}）`).join(' ／ ')}
-              </div>`
-            : ''}
-        </div>
-      `).join('')
-    : `<div style="font-size:12px;color:var(--text-sub);padding:6px 0;">直接クレジットカードで支払った明細はまだないよっ♪</div>`;
+        `;
+      }).join('');
 
-  const paidCreditSubs = (mData.scheduledSubs || []).filter(sub => sub.paid && sub.payment === 'クレジット');
-  const unpaidCreditSubs = (mData.scheduledSubs || []).filter(sub => !sub.paid && sub.payment === 'クレジット');
+  const paidSubsHtml = paidSubsCredit.map(sub => `
+    <div class="breakdown-row" style="border-bottom:1px dashed var(--pink-100);padding:5px 0;">
+      <span>📅 ${sub.day}日 ${escapeHtml(sub.name)} <span class="badge mint" style="font-size:9.5px;padding:1px 5px;">確定済</span></span>
+      <b>${yen(sub.amount)}</b>
+    </div>
+  `).join('');
+
+  const unpaidSubsHtml = unpaidSubsCredit.length === 0
+    ? ''
+    : `
+      <div class="breakdown-section" style="background:var(--amber-bg);border-color:#fde68a;">
+        <div class="breakdown-sec-head" style="color:#b45309;border-bottom-color:#fde68a;">
+          <span>⏳ 今月これから引き落とし予定（クレカ）</span>
+          <span>${yen(s.subsUnpaidCreditTotal)}</span>
+        </div>
+        ${unpaidSubsCredit.map(sub => `
+          <div class="breakdown-row" style="padding:4px 0;">
+            <span>📅 毎月${sub.day}日 ${escapeHtml(sub.name)}</span>
+            <b style="color:#b45309;">${yen(sub.amount)}</b>
+          </div>
+        `).join('')}
+      </div>
+    `;
 
   document.getElementById('creditCardDetailContent').innerHTML = `
     <div style="background:linear-gradient(135deg,#ff69a5,#f2448b);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;">
-      <div style="font-size:11px;opacity:0.92;font-weight:700;">現在のクレカ請求確定額（直払い ＋ 楽天ペイチャージ）</div>
+      <div style="font-size:11px;opacity:0.92;font-weight:700;">現在のクレカ請求確定額</div>
       <div style="font-size:24px;font-weight:800;margin:2px 0;">${yen(s.creditCardBillTotal)}</div>
-      <div style="font-size:11.5px;background:rgba(255,255,255,0.2);padding:4px 9px;border-radius:10px;margin-top:4px;">
-        📅 引き落とし予定込み見込み合計：<b>${yen(s.creditCardProjectedTotal)}</b>
+      <div style="font-size:12px;background:rgba(255,255,255,0.94);color:var(--text);padding:4px 10px;border-radius:999px;display:inline-block;margin-top:3px;font-weight:800;">
+        📅 予定込み最終見込み：${yen(s.creditCardProjectedTotal)}
       </div>
     </div>
 
@@ -4666,32 +4715,20 @@ function openCreditCardDetailModal() {
         <span>${yen(s.rakutenCharge)}</span>
       </div>
       <div style="font-size:11.5px;color:var(--text-sub);">
-        満額 ${yen(s.rakutenTargetPool)}（前月繰越 ${yen(s.rakutenCarryover)} ＋ チャージ ${yen(s.rakutenCharge)}）
+        楽天ペイへクレジットカードからチャージした金額だよっ♪
       </div>
     </div>
 
     <div class="breakdown-section">
       <div class="breakdown-sec-head">
-        <span>🛍️ クレジット直接利用明細（${creditTxs.length}件）</span>
-        <span>${yen(s.payTotals['クレジット'] - paidCreditSubs.reduce((sum, x) => sum + Number(x.amount || 0), 0))}</span>
+        <span>🛍️ クレカ直接利用・確定サブスク</span>
+        <span>${yen(s.payTotals['クレジット'])}</span>
       </div>
       ${txRowsHtml}
+      ${paidSubsHtml}
     </div>
 
-    ${(paidCreditSubs.length > 0 || unpaidCreditSubs.length > 0) ? `
-      <div class="breakdown-section">
-        <div class="breakdown-sec-head">
-          <span>📅 サブスク・定期クレカ引き落とし</span>
-          <span>${yen(paidCreditSubs.reduce((a,b)=>a+Number(b.amount||0),0) + s.subsUnpaidCreditTotal)}</span>
-        </div>
-        ${[...paidCreditSubs, ...unpaidCreditSubs].map(sub => `
-          <div class="breakdown-row" style="font-size:12px;">
-            <span>${sub.paid ? '✅' : '⏳'} 毎月${sub.day}日 ${escapeHtml(sub.name)}</span>
-            <b>${yen(sub.amount)}</b>
-          </div>
-        `).join('')}
-      </div>
-    ` : ''}
+    ${unpaidSubsHtml}
   `;
   document.getElementById('creditCardDetailModal').classList.add('show');
 }
@@ -4703,37 +4740,39 @@ function closeModalOnBg(e, id) {
   if (e.target.id === id) closeModal(id);
 }
 
-function checkLockOnBoot() {
-  updateLockStatusBtn();
+function initLockScreen() {
   if (appData.passcode && appData.passcode.length === 4) {
-    const lockAv = document.getElementById('lockAvatar');
-    lockAv.innerHTML = appData.images.normal ? `<img src="${appData.images.normal}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('shy');
+    const av = document.getElementById('lockAvatar');
+    av.innerHTML = appData.images.normal ? `<img src="${appData.images.normal}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('love');
     document.getElementById('lockScreen').classList.add('show');
+    document.getElementById('lockStatusBtn').textContent = '🔒 ロック中';
+  } else {
+    document.getElementById('lockStatusBtn').textContent = '🔓 パス設定';
   }
 }
 
 function pressPin(d) {
   if (pinBuffer.length >= 4) return;
   pinBuffer += d;
-  renderPinDots();
+  updatePinDots();
   if (pinBuffer.length === 4) {
     if (pinBuffer === appData.passcode) {
       document.getElementById('lockScreen').classList.remove('show');
       pinBuffer = '';
-      renderPinDots();
-      updateMashiroUI('おかえりなさいっ、だいきくん♡ 秘密の家計簿オープンだよっ♪', 'love');
+      updatePinDots();
+      updateMashiroUI('おかえりなさいっ、だいきくん♡ 今日も一緒に頑張ろうねっ♪', 'love');
     } else {
-      document.getElementById('lockMsg').textContent = 'あれれ？番号が違うみたい…もう一回入れてねっ🥺';
-      pinBuffer = '';
-      setTimeout(renderPinDots, 300);
+      document.getElementById('lockMsg').textContent = 'あれれっ？番号が違うみたい…もう一回入れてみてねっ💦';
+      setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 500);
     }
   }
 }
-function clearPin() { pinBuffer = ''; renderPinDots(); }
-function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
-function renderPinDots() {
-  document.querySelectorAll('#pinDots .pin-dot').forEach((dot, idx) => {
-    dot.classList.toggle('filled', idx < pinBuffer.length);
+
+function clearPin() { pinBuffer = ''; updatePinDots(); }
+function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+function updatePinDots() {
+  document.querySelectorAll('#pinDots .pin-dot').forEach((dot, i) => {
+    dot.classList.toggle('filled', i < pinBuffer.length);
   });
 }
 
@@ -4743,27 +4782,22 @@ function openLockModal() {
 }
 
 function savePasscode() {
-  const val = document.getElementById('passcodeInput').value.trim();
-  if (val && !/^\d{4}$/.test(val)) {
-    showToast('⚠️ 4桁の数字で入力してねっ！');
+  const val = document.getElementById('passcodeInput').value.replace(/\D/g, '');
+  if (val.length > 0 && val.length !== 4) {
+    showToast('⚠️ 4桁の数字を入れてねっ！');
     return;
   }
   appData.passcode = val;
   saveData();
-  updateLockStatusBtn();
   closeModal('lockModal');
+  document.getElementById('lockStatusBtn').textContent = val ? '🔒 ロック有効' : '🔓 パス設定';
   showToast(val ? '🔒 4桁ロックを設定したよっ！' : '🔓 ロックを解除したよっ！');
-}
-
-function updateLockStatusBtn() {
-  const btn = document.getElementById('lockStatusBtn');
-  btn.textContent = appData.passcode ? '🔒 ロック中' : '🔓 ロック';
 }
 
 initManualForm();
 renderAll();
 updateMashiroUI();
-checkLockOnBoot();
+initLockScreen();
 </script>
 </body>
 </html>

@@ -829,6 +829,38 @@
     border-color: var(--pink-500);
     color: #fff;
   }
+
+  .rakuten-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .rakuten-mini-cell {
+    background: #fff;
+    border: 1px solid var(--pink-200);
+    border-radius: 10px;
+    padding: 5px 7px;
+  }
+  .rakuten-mini-cell label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-sub);
+    margin-bottom: 2px;
+  }
+  .rakuten-mini-cell input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--pink-600);
+    text-align: right;
+    outline: none;
+    padding: 0;
+  }
 </style>
 </head>
 <body>
@@ -922,18 +954,29 @@
 
       <div class="card">
         <h2 class="card-title">
-          <span>💳 楽天ペイチャージ＆クレカ使用料</span>
+          <span>💳 楽天ペイ設定＆クレカ使用料</span>
           <button class="icon-btn" onclick="openCardReconcileFromHome()">💳 クレカ明細照合 ›</button>
         </h2>
-        <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 12px;margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-            <label for="homeRakutenCharge" style="font-size:12px;font-weight:800;color:var(--pink-600);">⚡ 今月の楽天ペイ クレカチャージ額</label>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <input type="number" id="homeRakutenCharge" class="input" style="width:110px;padding:5px 8px;text-align:right;font-weight:800;font-size:14px;" onchange="updateRakutenCharge(this.value)">
-              <span style="font-size:12px;font-weight:700;">円</span>
+        <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 11px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--pink-600);">⚡ 楽天ペイ設定（タップで直接数値変更OK）</span>
+            <button type="button" class="icon-btn" style="padding:2px 8px;font-size:10.5px;background:#fff;" onclick="autoFillChargeFromPool()">差額を自動チャージ</button>
+          </div>
+          <div class="rakuten-mini-grid">
+            <div class="rakuten-mini-cell">
+              <label for="homeRakutenTarget">🎯 満額(目標)</label>
+              <input type="number" id="homeRakutenTarget" onchange="updateRakutenTargetPool(this.value)">
+            </div>
+            <div class="rakuten-mini-cell">
+              <label for="homeRakutenCarryover">🔄 前月繰越</label>
+              <input type="number" id="homeRakutenCarryover" onchange="updateRakutenCarryover(this.value)">
+            </div>
+            <div class="rakuten-mini-cell">
+              <label for="homeRakutenCharge">⚡ 今月チャージ</label>
+              <input type="number" id="homeRakutenCharge" onchange="updateRakutenCharge(this.value)">
             </div>
           </div>
-          <div id="rakutenChargeHint" style="font-size:11px;color:var(--text-sub);text-align:right;"></div>
+          <div id="rakutenChargeHint" style="font-size:11px;color:var(--text-sub);text-align:right;line-height:1.45;"></div>
         </div>
         <div id="paymentSummaryList"></div>
       </div>
@@ -1052,7 +1095,7 @@
   <section id="tab-fixed" class="tab-page">
     <div class="card">
       <h2 class="card-title">
-        <span>💰 今月の収入＆貯蓄実績</span>
+        <span>💰 今月の収入＆貯蓄・楽天ペイ設定</span>
         <button class="icon-btn" onclick="saveIncomeSavings()">保存</button>
       </h2>
       <div class="form-row-2">
@@ -1079,6 +1122,16 @@
         <div class="form-group">
           <label class="form-label">NISA 貯蓄実績（円）</label>
           <input type="number" id="savNisa" class="input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🎯 楽天ペイ 満額(目標プール)（円）</label>
+          <input type="number" id="fixedRakutenTarget" class="input" onchange="updateRakutenTargetPool(this.value)">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">🔄 楽天ペイ 前月繰越額（円）</label>
+          <input type="number" id="fixedRakutenCarryover" class="input" onchange="updateRakutenCarryover(this.value)">
         </div>
         <div class="form-group">
           <label class="form-label">⚡ 楽天ペイ クレカチャージ額（円）</label>
@@ -1272,15 +1325,59 @@
   <div class="modal">
     <h3 class="card-title"><span>📅 新しい月の家計簿を作成</span></h3>
     <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
-      固定費の項目や各予算（食費・日用品 35,000円など）は今の月から自動で引き継がれるよっ♪
+      固定費・各予算・楽天ペイの満額設定は今の月から引き継ぎ、<b>前月末の楽天ペイ残高も自動で繰り越すよっ♪</b>
     </p>
     <div class="form-group">
       <label class="form-label">作成する年月（例：2027-01）</label>
-      <input type="month" id="newMonthInput" class="input">
+      <input type="month" id="newMonthInput" class="input" onchange="previewNewMonthRakutenInfo()">
     </div>
+    <div id="newMonthRakutenPreview" style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:12px;padding:9px 11px;font-size:12px;margin-bottom:10px;line-height:1.55;"></div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-primary" onclick="createNewMonth()">作成する♡</button>
       <button class="btn btn-soft btn-sm" onclick="closeModal('newMonthModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 支出履歴の編集モーダル -->
+<div id="editTxModal" class="overlay" onclick="closeModalOnBg(event, 'editTxModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>✏️ 支出履歴の編集</span>
+      <button class="icon-btn" onclick="closeModal('editTxModal')">✕ 閉じる</button>
+    </h3>
+    <input type="hidden" id="editTxId">
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">日付</label>
+        <input type="date" id="editTxDate" class="input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">支払方法</label>
+        <select id="editTxPay" class="select">
+          <option value="楽天ペイ">楽天ペイ</option>
+          <option value="クレジット">クレジット</option>
+          <option value="現金">現金</option>
+          <option value="ペイペイ">ペイペイ</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">お店・詳細タイトル</label>
+      <input type="text" id="editTxStore" class="input">
+    </div>
+    <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:800;color:var(--pink-600);margin-bottom:8px;">🛒 商品明細（金額やジャンルも直せるよっ♪）</div>
+      <div id="editTxItemsContainer"></div>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addEditTxItemRow()">＋ 商品行を追加</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ（任意）</label>
+      <input type="text" id="editTxMemo" class="input">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="saveEditedTransaction()">💖 変更を保存する</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('editTxModal')">キャンセル</button>
     </div>
   </div>
 </div>
@@ -1717,6 +1814,8 @@ function getInitialData() {
       '2026-12': {
         income: { salary: 200140, bonus: 110330, other: 0 },
         savings: { kiyo: 119138, nisa: 0 },
+        rakutenTargetPool: 35000,
+        rakutenCarryover: 0,
         rakutenCharge: 35000,
         scheduledSubs: getDefaultScheduledSubs(),
         fixedCosts: [
@@ -1807,7 +1906,11 @@ function loadData() {
           }));
         }
         Object.values(parsed.months).forEach(m => {
+          if (typeof m.rakutenTargetPool !== 'number') m.rakutenTargetPool = 35000;
           if (typeof m.rakutenCharge !== 'number') m.rakutenCharge = 35000;
+          if (typeof m.rakutenCarryover !== 'number') {
+            m.rakutenCarryover = Math.max(0, m.rakutenTargetPool - m.rakutenCharge);
+          }
           if (!Array.isArray(m.scheduledSubs)) m.scheduledSubs = getDefaultScheduledSubs();
           if (Array.isArray(m.fixedCosts)) {
             m.fixedCosts.forEach(f => {
@@ -1917,9 +2020,10 @@ function calcMonthStats(mData) {
 
   const foodDailyBudget = Number(mData.variableBudgets['食費、日用品'] || 35000);
   const foodDailyRemaining = foodDailyBudget - varActualByCat['食費、日用品'];
-  const rakutenTargetPool = 35000;
+
+  const rakutenTargetPool = Number(mData.rakutenTargetPool ?? 35000);
+  const rakutenCarryover = Number(mData.rakutenCarryover ?? 0);
   const rakutenCharge = Number(mData.rakutenCharge ?? 35000);
-  const rakutenCarryover = Math.max(0, rakutenTargetPool - rakutenCharge);
   const rakutenStartBalance = rakutenCarryover + rakutenCharge;
   const rakutenPayRemaining = rakutenStartBalance - payTotals['楽天ペイ'];
   const rakutenPayProjectedRemaining = rakutenPayRemaining - subsUnpaidRakutenTotal;
@@ -1937,7 +2041,7 @@ function calcMonthStats(mData) {
     savingsBudget, actualBalanceSalary, projectedBalanceSalary,
     actualBalanceAll, projectedBalanceAll,
     payTotals, vendingTotal, foodDailyRemaining,
-    rakutenCharge, rakutenCarryover, rakutenStartBalance,
+    rakutenTargetPool, rakutenCharge, rakutenCarryover, rakutenStartBalance,
     rakutenPayRemaining, rakutenPayProjectedRemaining,
     nextMonthRecommendedCharge, creditCardBillTotal,
     creditCardProjectedTotal, subcatTotals
@@ -2048,8 +2152,9 @@ function renderRecentTxList() {
       <div class="tx-item">
         <div class="tx-top">
           <div><span class="tx-store">${escapeHtml(tx.store)}</span></div>
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:5px;">
             <span class="tx-amount">${yen(tx.amount)}</span>
+            <button class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="openEditTxModal('${tx.id}')">✏️ 編集</button>
             <button class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="deleteTransaction('${tx.id}')">削除</button>
           </div>
         </div>
@@ -2096,7 +2201,7 @@ function renderHome() {
       <div class="kpi-value" style="color:var(--pink-600);">${yen(s.rakutenPayRemaining)}</div>
       <div class="dual-pill-box">
         <div>📅 予定引き落とし後：<b>${yen(s.rakutenPayProjectedRemaining)}</b></div>
-        <div style="font-size:10px;color:var(--text-sub);">満額${yen(s.rakutenStartBalance)} − 利用${yen(s.payTotals['楽天ペイ'])}</div>
+        <div style="font-size:10px;color:var(--text-sub);">開始${yen(s.rakutenStartBalance)}（目標${yen(s.rakutenTargetPool)}）</div>
       </div>
     </div>
     <div class="kpi-box tappable" onclick="openExpenseBreakdownModal()" title="タップして支出の内訳を見る♪">
@@ -2145,11 +2250,16 @@ function renderHome() {
     `;
   }).join('');
 
+  const targetInp = document.getElementById('homeRakutenTarget');
+  if (targetInp) targetInp.value = s.rakutenTargetPool;
+  const carryInp = document.getElementById('homeRakutenCarryover');
+  if (carryInp) carryInp.value = s.rakutenCarryover;
   const chargeInp = document.getElementById('homeRakutenCharge');
   if (chargeInp) chargeInp.value = s.rakutenCharge;
+
   const chargeHint = document.getElementById('rakutenChargeHint');
   if (chargeHint) {
-    chargeHint.innerHTML = `前月繰越 <b>${yen(s.rakutenCarryover)}</b> ＋ チャージ <b>${yen(s.rakutenCharge)}</b> ＝ 満額 <b>${yen(s.rakutenStartBalance)}</b> ／ 残り <b>${yen(s.rakutenPayRemaining)}</b>`;
+    chargeHint.innerHTML = `繰越 <b>${yen(s.rakutenCarryover)}</b> ＋ チャージ <b>${yen(s.rakutenCharge)}</b> ＝ 開始残高 <b>${yen(s.rakutenStartBalance)}</b> ／ 翌月チャージ目安 <b>${yen(s.nextMonthRecommendedCharge)}</b>`;
   }
 
   const pList = document.getElementById('paymentSummaryList');
@@ -2189,6 +2299,153 @@ function deleteTransaction(id) {
   saveData();
   renderAll();
   updateMashiroUI('記録を1件削除したよっ！またいつでも登録してねっ♪', 'normal');
+}
+
+/* =========================================
+   支出履歴の編集機能
+   ========================================= */
+function buildItemEditorRowHtml(item = {}) {
+  const optGroupsHtml = CATEGORY_HIERARCHY.map(g => `
+    <optgroup label="${g.icon} ${g.macro}">
+      ${g.subs.map(s => `<option value="${s}" ${item.subcat === s ? 'selected' : ''}>${s}</option>`).join('')}
+    </optgroup>
+  `).join('');
+  const curCat = MAIN_CATEGORIES.includes(item.category) ? item.category : '食費、日用品';
+  return `
+    <div class="edit-item-row" style="background:#fff;border:1px solid var(--pink-200);border-radius:10px;padding:8px;margin-bottom:6px;">
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-bottom:6px;">
+        <input type="text" class="input edit-item-name" value="${escapeHtml(item.name || '')}" placeholder="商品名" style="padding:7px 9px;font-size:13px;" oninput="syncEditSubcatFromName(this)">
+        <input type="number" class="input edit-item-price" value="${Number(item.price || 0)}" placeholder="金額（円）" style="padding:7px 9px;font-size:13px;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;">
+        <select class="select edit-item-cat" style="padding:6px 8px;font-size:12px;">
+          ${MAIN_CATEGORIES.map(c => `<option value="${c}" ${c === curCat ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+        <select class="select edit-item-subcat" style="padding:6px 8px;font-size:12px;" onchange="syncEditCatFromSubcat(this)">
+          ${optGroupsHtml}
+        </select>
+        <button type="button" class="icon-btn" onclick="this.closest('.edit-item-row').remove()" style="padding:5px 8px;">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+function syncEditCatFromSubcat(subSel) {
+  const row = subSel.closest('.edit-item-row');
+  if (!row) return;
+  const catSel = row.querySelector('.edit-item-cat');
+  if (catSel) catSel.value = getDefaultMainCatForSubcat(subSel.value);
+}
+
+function syncEditSubcatFromName(nameInp) {
+  const row = nameInp.closest('.edit-item-row');
+  if (!row) return;
+  const subSel = row.querySelector('.edit-item-subcat');
+  const catSel = row.querySelector('.edit-item-cat');
+  const storeVal = document.getElementById('editTxStore')?.value || '';
+  const inferred = inferSubcatFromKeyword(`${nameInp.value} ${storeVal}`, catSel?.value || '');
+  if (inferred && subSel && [...subSel.options].some(o => o.value === inferred)) {
+    subSel.value = inferred;
+    if (catSel) catSel.value = getDefaultMainCatForSubcat(inferred);
+  }
+}
+
+function addEditTxItemRow(item = null) {
+  const cont = document.getElementById('editTxItemsContainer');
+  if (!cont) return;
+  const storeVal = document.getElementById('editTxStore')?.value || '';
+  const fallbackItem = item || {
+    name: storeVal,
+    price: 0,
+    category: '食費、日用品',
+    subcat: inferSubcatFromKeyword(storeVal, '食費、日用品') || '食材（肉・魚・野菜）'
+  };
+  cont.insertAdjacentHTML('beforeend', buildItemEditorRowHtml(fallbackItem));
+}
+
+function openEditTxModal(id) {
+  const mData = getMonthData();
+  const tx = mData.transactions.find(t => t.id === id);
+  if (!tx) return;
+
+  document.getElementById('editTxId').value = tx.id;
+  document.getElementById('editTxDate').value = tx.date || `${appData.currentMonth}-01`;
+  document.getElementById('editTxPay').value = tx.payment || '楽天ペイ';
+  document.getElementById('editTxStore').value = tx.store || '';
+  document.getElementById('editTxMemo').value = tx.memo || '';
+
+  const cont = document.getElementById('editTxItemsContainer');
+  cont.innerHTML = '';
+  const itemsToEdit = (Array.isArray(tx.items) && tx.items.length > 0)
+    ? tx.items
+    : [{
+        name: tx.store || 'お買い物',
+        price: Number(tx.amount || 0),
+        category: tx.category || '食費、日用品',
+        subcat: inferSubcatFromKeyword(tx.store || '', tx.category) || '食材（肉・魚・野菜）'
+      }];
+
+  itemsToEdit.forEach(it => addEditTxItemRow(it));
+  document.getElementById('editTxModal').classList.add('show');
+}
+
+function saveEditedTransaction() {
+  const id = document.getElementById('editTxId').value;
+  const date = document.getElementById('editTxDate').value || `${appData.currentMonth}-01`;
+  const payment = document.getElementById('editTxPay').value;
+  const store = document.getElementById('editTxStore').value.trim() || 'お買い物';
+  const memo = document.getElementById('editTxMemo').value.trim();
+
+  const rows = document.querySelectorAll('#editTxItemsContainer .edit-item-row');
+  const items = [];
+  rows.forEach(r => {
+    const name = r.querySelector('.edit-item-name').value.trim() || store;
+    const price = Number(r.querySelector('.edit-item-price').value || 0);
+    const category = r.querySelector('.edit-item-cat').value;
+    const subcat = r.querySelector('.edit-item-subcat').value;
+    if (price !== 0) items.push({ name, price, category, subcat });
+  });
+
+  if (items.length === 0) {
+    showToast('⚠️ 金額を1つ以上入れてねっ！');
+    return;
+  }
+
+  const curMonthData = getMonthData();
+  curMonthData.transactions = curMonthData.transactions.filter(t => t.id !== id);
+
+  const byCat = {};
+  items.forEach(it => {
+    if (!byCat[it.category]) byCat[it.category] = [];
+    byCat[it.category].push(it);
+  });
+
+  const targetMonth = date.slice(0, 7);
+  if (!appData.months[targetMonth]) createMonthStructure(targetMonth);
+  appData.currentMonth = targetMonth;
+
+  const targetMonthData = getMonthData();
+  let total = 0;
+  Object.entries(byCat).forEach(([cat, catItems], idx) => {
+    const sum = catItems.reduce((s, i) => s + i.price, 0);
+    total += sum;
+    targetMonthData.transactions.push({
+      id: idx === 0 ? id : ('tx_' + Date.now() + '_' + idx),
+      date,
+      category: cat,
+      store,
+      amount: sum,
+      payment,
+      memo,
+      items: catItems
+    });
+  });
+
+  saveData();
+  closeModal('editTxModal');
+  renderAll();
+  updateMashiroUI(`「${store}」（合計 ${yen(total)}）の内容をバッチリ修正したよっ♡ いつでも直せるから安心だねっ♪`, 'happy');
+  showToast('✏️ 支出履歴を更新したよっ！');
 }
 
 function parseReceiptText(raw) {
@@ -2531,6 +2788,11 @@ function renderFixedTab() {
   document.getElementById('incOther').value = mData.income.other || 0;
   document.getElementById('savKiyo').value = mData.savings.kiyo || 0;
   document.getElementById('savNisa').value = mData.savings.nisa || 0;
+
+  const fTarget = document.getElementById('fixedRakutenTarget');
+  if (fTarget) fTarget.value = mData.rakutenTargetPool ?? 35000;
+  const fCarry = document.getElementById('fixedRakutenCarryover');
+  if (fCarry) fCarry.value = mData.rakutenCarryover ?? 0;
   const fCharge = document.getElementById('fixedRakutenCharge');
   if (fCharge) fCharge.value = mData.rakutenCharge ?? 35000;
 
@@ -2574,21 +2836,59 @@ function saveIncomeSavings() {
   mData.income.other = Number(document.getElementById('incOther').value || 0);
   mData.savings.kiyo = Number(document.getElementById('savKiyo').value || 0);
   mData.savings.nisa = Number(document.getElementById('savNisa').value || 0);
+
+  const fTarget = document.getElementById('fixedRakutenTarget');
+  if (fTarget) mData.rakutenTargetPool = Math.max(0, Number(fTarget.value || 0));
+  const fCarry = document.getElementById('fixedRakutenCarryover');
+  if (fCarry) mData.rakutenCarryover = Math.max(0, Number(fCarry.value || 0));
   const fCharge = document.getElementById('fixedRakutenCharge');
-  if (fCharge) mData.rakutenCharge = Number(fCharge.value || 0);
+  if (fCharge) mData.rakutenCharge = Math.max(0, Number(fCharge.value || 0));
+
   saveData();
   renderAll();
-  showToast('💖 収入と貯蓄を更新したよっ！');
+  showToast('💖 収入と貯蓄・楽天ペイ設定を更新したよっ！');
+}
+
+function updateRakutenTargetPool(val) {
+  const mData = getMonthData();
+  mData.rakutenTargetPool = Math.max(0, Number(val || 0));
+  saveData();
+  renderAll();
+  const s = calcMonthStats(mData);
+  updateMashiroUI(`楽天ペイの満額（目標プール）を ${yen(mData.rakutenTargetPool)} に変更したよっ♪ 翌月のチャージ目安は ${yen(s.nextMonthRecommendedCharge)} だよ♡`, 'happy');
+  showToast('🎯 楽天ペイの満額を更新したよっ！');
+}
+
+function updateRakutenCarryover(val) {
+  const mData = getMonthData();
+  mData.rakutenCarryover = Math.max(0, Number(val || 0));
+  saveData();
+  renderAll();
+  const s = calcMonthStats(mData);
+  updateMashiroUI(`前月繰越額を ${yen(mData.rakutenCarryover)} に設定したよっ♪ 今月の楽天ペイ開始残高は ${yen(s.rakutenStartBalance)} だよ♡`, 'happy');
+  showToast('🔄 前月繰越額を更新したよっ！');
 }
 
 function updateRakutenCharge(val) {
   const mData = getMonthData();
-  mData.rakutenCharge = Number(val || 0);
+  mData.rakutenCharge = Math.max(0, Number(val || 0));
   saveData();
   renderAll();
   const s = calcMonthStats(mData);
   updateMashiroUI(`今月の楽天ペイチャージ額を ${yen(mData.rakutenCharge)} に設定したよっ♪ 現在のクレカ使用料は ${yen(s.creditCardBillTotal)} だよ♡`, 'happy');
   showToast('⚡ 楽天ペイチャージ額を更新したよっ！');
+}
+
+function autoFillChargeFromPool() {
+  const mData = getMonthData();
+  const target = Number(mData.rakutenTargetPool ?? 35000);
+  const carry = Number(mData.rakutenCarryover ?? 0);
+  mData.rakutenCharge = Math.max(0, target - carry);
+  saveData();
+  renderAll();
+  const s = calcMonthStats(mData);
+  updateMashiroUI(`満額 ${yen(target)} から前月繰越 ${yen(carry)} を引いて、今月のチャージ額を ${yen(mData.rakutenCharge)} に自動計算したよっ♡`, 'happy');
+  showToast(`⚡ チャージ額を ${yen(s.rakutenCharge)} に自動セットしたよっ！`);
 }
 
 function toggleFixedPaid(id, checked) {
@@ -3046,6 +3346,7 @@ function buildSummaryRows(mData) {
   rows.push(['NISA', mData.savings.nisa || 0]);
   rows.push(['支払方法', '金額']);
   Object.entries(s.payTotals).forEach(([k, v]) => rows.push([k, v]));
+  rows.push(['楽天ペイ満額目標', s.rakutenTargetPool, '楽天ペイ前月繰越', s.rakutenCarryover]);
   rows.push(['楽天ペイチャージ額', s.rakutenCharge, 'クレカ請求予定合計', s.creditCardBillTotal]);
   rows.push(['自販機合計', s.vendingTotal, '貯金予算', s.savingsBudget]);
   rows.push(['楽天ペイ残金', s.rakutenPayRemaining, '実際の貯金', s.actualBalanceSalary]);
@@ -3169,21 +3470,55 @@ function switchMonth(mKey) {
   updateMashiroUI();
 }
 
+function getPreviousMonthKey(targetKey) {
+  const keys = Object.keys(appData.months).sort();
+  const prevKeys = keys.filter(k => k < targetKey);
+  if (prevKeys.length > 0) return prevKeys[prevKeys.length - 1];
+  return appData.currentMonth;
+}
+
 function openNewMonthModal() {
   const [y, m] = appData.currentMonth.split('-').map(Number);
   const nextY = m === 12 ? y + 1 : y;
   const nextM = m === 12 ? 1 : m + 1;
   document.getElementById('newMonthInput').value = `${nextY}-${String(nextM).padStart(2, '0')}`;
+  previewNewMonthRakutenInfo();
   document.getElementById('newMonthModal').classList.add('show');
 }
 
+function previewNewMonthRakutenInfo() {
+  const box = document.getElementById('newMonthRakutenPreview');
+  const targetVal = document.getElementById('newMonthInput')?.value;
+  if (!box || !targetVal) return;
+
+  const baseKey = getPreviousMonthKey(targetVal);
+  const baseMonth = appData.months[baseKey] || getMonthData();
+  const baseStats = calcMonthStats(baseMonth);
+  const carry = Math.max(0, baseStats.rakutenPayRemaining);
+  const targetPool = baseStats.rakutenTargetPool;
+  const recCharge = Math.max(0, targetPool - carry);
+
+  box.innerHTML = `
+    <div style="font-weight:800;color:var(--pink-600);margin-bottom:3px;">⚡ ${baseKey} からの楽天ペイ自動繰り越し内容</div>
+    <div>・満額(目標プール)：<b>${yen(targetPool)}</b>（そのまま引き継ぎ）</div>
+    <div>・前月繰越額：<b>${yen(carry)}</b>（${baseKey} の残高を自動繰越）</div>
+    <div>・推奨チャージ額：<b>${yen(recCharge)}</b>（満額 − 繰越額を自動セット）</div>
+  `;
+}
+
 function createMonthStructure(newKey) {
-  const cur = getMonthData();
+  const baseKey = getPreviousMonthKey(newKey);
+  const cur = appData.months[baseKey] || getMonthData();
   const curStats = calcMonthStats(cur);
-  const autoNextCharge = curStats.nextMonthRecommendedCharge;
+  const carryOverBalance = Math.max(0, curStats.rakutenPayRemaining);
+  const targetPool = Number(cur.rakutenTargetPool ?? 35000);
+  const autoNextCharge = Math.max(0, targetPool - carryOverBalance);
+
   appData.months[newKey] = {
     income: { salary: cur.income.salary || 0, bonus: 0, other: 0 },
     savings: { kiyo: 0, nisa: 0 },
+    rakutenTargetPool: targetPool,
+    rakutenCarryover: carryOverBalance,
     rakutenCharge: autoNextCharge,
     scheduledSubs: (cur.scheduledSubs || []).map((s, i) => ({
       ...s,
@@ -3210,7 +3545,8 @@ function createNewMonth() {
   saveData();
   closeModal('newMonthModal');
   renderAll();
-  updateMashiroUI(`${val} の新しい家計簿を用意したよっ♪ 固定費と予算は自動で引き継いだから安心だねっ♡`, 'happy');
+  const s = calcMonthStats(getMonthData());
+  updateMashiroUI(`${val} の家計簿を用意したよっ♪ 前月繰越 ${yen(s.rakutenCarryover)} を引き継いで、チャージ目安 ${yen(s.rakutenCharge)} にセットしておいたよっ♡`, 'happy');
 }
 
 function openBudgetEditModal() {
@@ -3258,7 +3594,11 @@ function importFullBackup(event) {
       if (parsed && parsed.months) {
         if (!parsed.images) parsed.images = { normal: '', happy: '', shy: '', worried: '', love: '' };
         Object.values(parsed.months).forEach(m => {
+          if (typeof m.rakutenTargetPool !== 'number') m.rakutenTargetPool = 35000;
           if (typeof m.rakutenCharge !== 'number') m.rakutenCharge = 35000;
+          if (typeof m.rakutenCarryover !== 'number') {
+            m.rakutenCarryover = Math.max(0, m.rakutenTargetPool - m.rakutenCharge);
+          }
           if (Array.isArray(m.fixedCosts)) {
             m.fixedCosts.forEach(f => {
               if (!('actual' in f)) f.actual = null;
@@ -4295,41 +4635,107 @@ function openCreditCardDetailModal() {
             <div>
               <span style="font-size:11px;color:var(--text-sub);margin-right:5px;">${tx.date}</span>
               <b>${escapeHtml(tx.store)}</b>
-              <span class="badge" style="font-size:10px;margin-left:4px;">${escapeHtml(tx.category)}</span>
+              <span class="badge" style="font-size:10px;padding:1px 6px;margin-left:4px;">${escapeHtml(tx.category)}</span>
             </div>
-            <b style="color:var(--pink-600);font-size:14px;">${yen(tx.amount)}</b>
+            <b style="color:var(--pink-600);">${yen(tx.amount)}</b>
           </div>
+          ${(tx.items && tx.items.length > 1)
+            ? `<div style="font-size:11px;color:var(--text-sub);margin-top:4px;padding-top:4px;border-top:1px dashed var(--pink-100);">
+                ${tx.items.map(it => `・${escapeHtml(it.name)}（${yen(it.price)}）`).join(' ／ ')}
+              </div>`
+            : ''}
         </div>
       `).join('')
-    : `<div style="font-size:12px;color:var(--text-sub);padding:8px 0;">今月はまだ直接クレジット払いの買い物記録がないよっ♪</div>`;
+    : `<div style="font-size:12px;color:var(--text-sub);padding:6px 0;">直接クレジットカードで支払った明細はまだないよっ♪</div>`;
+
+  const paidCreditSubs = (mData.scheduledSubs || []).filter(sub => sub.paid && sub.payment === 'クレジット');
+  const unpaidCreditSubs = (mData.scheduledSubs || []).filter(sub => !sub.paid && sub.payment === 'クレジット');
 
   document.getElementById('creditCardDetailContent').innerHTML = `
     <div style="background:linear-gradient(135deg,#ff69a5,#f2448b);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="background:rgba(255,255,255,0.18);border-radius:11px;padding:8px 10px;">
-          <div style="font-size:10.5px;opacity:0.95;font-weight:700;">✅ 現在の確定支払額</div>
-          <div style="font-size:20px;font-weight:800;margin-top:2px;">${yen(s.creditCardBillTotal)}</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.94);color:var(--pink-600);border-radius:11px;padding:8px 10px;">
-          <div style="font-size:10.5px;font-weight:800;">📅 支払い予定込み見込み</div>
-          <div style="font-size:20px;font-weight:800;margin-top:2px;">${yen(s.creditCardProjectedTotal)}</div>
-        </div>
+      <div style="font-size:11px;opacity:0.92;font-weight:700;">現在のクレカ請求確定額（直払い ＋ 楽天ペイチャージ）</div>
+      <div style="font-size:24px;font-weight:800;margin:2px 0;">${yen(s.creditCardBillTotal)}</div>
+      <div style="font-size:11.5px;background:rgba(255,255,255,0.2);padding:4px 9px;border-radius:10px;margin-top:4px;">
+        📅 引き落とし予定込み見込み合計：<b>${yen(s.creditCardProjectedTotal)}</b>
       </div>
     </div>
+
     <div class="breakdown-section">
-      <div class="breakdown-sec-head"><span>⚡ 楽天ペイ クレカチャージ分</span><span>${yen(s.rakutenCharge)}</span></div>
-      <div class="breakdown-row" style="font-size:12.5px;"><span>今月の楽天ペイ補充チャージ</span><b style="color:var(--pink-600);">${yen(s.rakutenCharge)}</b></div>
+      <div class="breakdown-sec-head">
+        <span>⚡ 楽天ペイ クレカチャージ分</span>
+        <span>${yen(s.rakutenCharge)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-sub);">
+        満額 ${yen(s.rakutenTargetPool)}（前月繰越 ${yen(s.rakutenCarryover)} ＋ チャージ ${yen(s.rakutenCharge)}）
+      </div>
     </div>
-    <div class="breakdown-section" style="margin-bottom:4px;">
-      <div class="breakdown-sec-head"><span>🛍️ 確定済みクレカ明細（${creditTxs.length}件）</span><span>${yen(s.payTotals['クレジット'])}</span></div>
+
+    <div class="breakdown-section">
+      <div class="breakdown-sec-head">
+        <span>🛍️ クレジット直接利用明細（${creditTxs.length}件）</span>
+        <span>${yen(s.payTotals['クレジット'] - paidCreditSubs.reduce((sum, x) => sum + Number(x.amount || 0), 0))}</span>
+      </div>
       ${txRowsHtml}
     </div>
+
+    ${(paidCreditSubs.length > 0 || unpaidCreditSubs.length > 0) ? `
+      <div class="breakdown-section">
+        <div class="breakdown-sec-head">
+          <span>📅 サブスク・定期クレカ引き落とし</span>
+          <span>${yen(paidCreditSubs.reduce((a,b)=>a+Number(b.amount||0),0) + s.subsUnpaidCreditTotal)}</span>
+        </div>
+        ${[...paidCreditSubs, ...unpaidCreditSubs].map(sub => `
+          <div class="breakdown-row" style="font-size:12px;">
+            <span>${sub.paid ? '✅' : '⏳'} 毎月${sub.day}日 ${escapeHtml(sub.name)}</span>
+            <b>${yen(sub.amount)}</b>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
   `;
   document.getElementById('creditCardDetailModal').classList.add('show');
 }
 
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+function closeModalOnBg(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+function checkLockOnBoot() {
+  updateLockStatusBtn();
+  if (appData.passcode && appData.passcode.length === 4) {
+    const lockAv = document.getElementById('lockAvatar');
+    lockAv.innerHTML = appData.images.normal ? `<img src="${appData.images.normal}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('shy');
+    document.getElementById('lockScreen').classList.add('show');
+  }
+}
+
+function pressPin(d) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += d;
+  renderPinDots();
+  if (pinBuffer.length === 4) {
+    if (pinBuffer === appData.passcode) {
+      document.getElementById('lockScreen').classList.remove('show');
+      pinBuffer = '';
+      renderPinDots();
+      updateMashiroUI('おかえりなさいっ、だいきくん♡ 秘密の家計簿オープンだよっ♪', 'love');
+    } else {
+      document.getElementById('lockMsg').textContent = 'あれれ？番号が違うみたい…もう一回入れてねっ🥺';
+      pinBuffer = '';
+      setTimeout(renderPinDots, 300);
+    }
+  }
+}
+function clearPin() { pinBuffer = ''; renderPinDots(); }
+function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+function renderPinDots() {
+  document.querySelectorAll('#pinDots .pin-dot').forEach((dot, idx) => {
+    dot.classList.toggle('filled', idx < pinBuffer.length);
+  });
+}
 
 function openLockModal() {
   document.getElementById('passcodeInput').value = appData.passcode || '';
@@ -4344,52 +4750,20 @@ function savePasscode() {
   }
   appData.passcode = val;
   saveData();
-  updateLockBadge();
+  updateLockStatusBtn();
   closeModal('lockModal');
-  showToast(val ? '🔒 4桁パスコードを設定したよっ！' : '🔓 ロックを解除したよっ！');
+  showToast(val ? '🔒 4桁ロックを設定したよっ！' : '🔓 ロックを解除したよっ！');
 }
 
-function updateLockBadge() {
-  document.getElementById('lockStatusBtn').textContent = appData.passcode ? '🔒 ロック中' : '🔓 ロック';
-}
-
-function checkInitialLock() {
-  updateLockBadge();
-  if (appData.passcode) {
-    const lockAvatar = document.getElementById('lockAvatar');
-    lockAvatar.innerHTML = appData.images.normal
-      ? `<img src="${appData.images.normal}" style="width:100%;height:100%;object-fit:cover;">`
-      : getDefaultMashiroSVG('normal');
-    document.getElementById('lockScreen').classList.add('show');
-  }
-}
-
-function pressPin(d) {
-  if (pinBuffer.length >= 4) return;
-  pinBuffer += d;
-  updatePinDots();
-  if (pinBuffer.length === 4) {
-    if (pinBuffer === appData.passcode) {
-      document.getElementById('lockScreen').classList.remove('show');
-      pinBuffer = '';
-      updatePinDots();
-    } else {
-      document.getElementById('lockMsg').textContent = 'あれっ、番号が違うみたい…もう一回入れてねっ！';
-      setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 450);
-    }
-  }
-}
-function clearPin() { pinBuffer = ''; updatePinDots(); }
-function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
-function updatePinDots() {
-  const dots = document.querySelectorAll('#pinDots .pin-dot');
-  dots.forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
+function updateLockStatusBtn() {
+  const btn = document.getElementById('lockStatusBtn');
+  btn.textContent = appData.passcode ? '🔒 ロック中' : '🔓 ロック';
 }
 
 initManualForm();
 renderAll();
 updateMashiroUI();
-checkInitialLock();
+checkLockOnBoot();
 </script>
 </body>
 </html>

@@ -996,7 +996,6 @@
   <section id="tab-input" class="tab-page">
     <div class="sub-pills">
       <button class="sub-pill active" id="pill-receipt" onclick="switchInputMode('receipt')">📋 レシート文章一括読込</button>
-      <button class="sub-pill" id="pill-netorder" onclick="switchInputMode('netorder')">🛒 ネット注文メール読込</button>
       <button class="sub-pill" id="pill-manual" onclick="switchInputMode('manual')">✍️ カンタン手入力・明細追加</button>
     </div>
 
@@ -1009,7 +1008,7 @@
         </div>
       </h2>
       <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.5;">
-        別チャットでレシート写真を送るときは、上の<b>「📋 AI指示文コピー」</b>を押して写真と一緒に貼ってねっ♪ 出てきた<b>【レシート記録】テキスト</b>を下に貼れば1品ずつ自動登録されるよ♡
+        別チャットでレシートや注文スクショを送るときは、上の<b>「📋 AI指示文コピー」</b>を押して画像と一緒に貼ってねっ♪ 出てきた<b>【レシート記録】テキスト</b>を下に貼れば1品ずつ自動登録されるよ♡
       </p>
       <div class="form-group">
         <textarea id="receiptTextInput" class="textarea" placeholder="例：&#10;【レシート記録】&#10;日付: 2026-12-03&#10;店名: 松源&#10;支払: 楽天ペイ&#10;---&#10;・国産豚こま切れ | 580 | 食費、日用品 | 食材（肉・魚・野菜）" oninput="previewReceiptText()"></textarea>
@@ -1018,23 +1017,6 @@
       <div style="display:flex;gap:8px;">
         <button class="btn btn-primary" onclick="commitReceiptText()">💖 この内容で家計簿に登録する</button>
         <button class="btn btn-soft btn-sm" onclick="clearReceiptText()">クリア</button>
-      </div>
-    </div>
-
-    <div id="inputModeNetorder" class="card" style="display:none;">
-      <h2 class="card-title">
-        <span>🛒 ネット購入メール・履歴 自動読込</span>
-      </h2>
-      <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.55;">
-        楽天市場・Amazon・Yahoo!ショッピングなどの<b>注文確認メール</b>や<b>購入履歴の文章</b>をそのままコピーして貼り付けるだけで、店名・日付・金額・ポイントを自動抽出するよっ♪
-      </p>
-      <div class="form-group">
-        <textarea id="netOrderTextInput" class="textarea" placeholder="注文メールや購入履歴のテキストをここに貼り付けてねっ♪" oninput="previewNetOrderText()"></textarea>
-      </div>
-      <div id="netOrderPreviewBox" style="display:none;background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:12px;margin-bottom:10px;"></div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" onclick="commitNetOrderText()">💖 ネット購入を家計簿に登録する</button>
-        <button class="btn btn-soft btn-sm" onclick="clearNetOrderText()">クリア</button>
       </div>
     </div>
 
@@ -3753,10 +3735,8 @@ function switchTab(tabName) {
 
 function switchInputMode(mode) {
   document.getElementById('pill-receipt').classList.toggle('active', mode === 'receipt');
-  document.getElementById('pill-netorder').classList.toggle('active', mode === 'netorder');
   document.getElementById('pill-manual').classList.toggle('active', mode === 'manual');
   document.getElementById('inputModeReceipt').style.display = mode === 'receipt' ? 'block' : 'none';
-  document.getElementById('inputModeNetorder').style.display = mode === 'netorder' ? 'block' : 'none';
   document.getElementById('inputModeManual').style.display = mode === 'manual' ? 'block' : 'none';
 }
 
@@ -3781,168 +3761,6 @@ function switchAnalyticsView(view) {
 function openCardReconcileFromHome() {
   switchTab('analytics');
   switchAnalyticsView('card');
-}
-
-function parseNetOrderText(raw) {
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const fullText = lines.join('\n');
-
-  let store = 'ネット購入';
-  const shopLine = lines.find(l => /^(?:ショップ名|店舗名|販売元|出品者|Store)\s*[:：]/i.test(l));
-  if (shopLine) {
-    store = shopLine.replace(/^(?:ショップ名|店舗名|販売元|出品者|Store)\s*[:：]\s*/i, '').trim();
-  } else if (/楽天市場|rakuten\.co\.jp/i.test(fullText)) store = '楽天市場';
-  else if (/amazon\.co\.jp|Amazon\.co\.jp|アマゾン|Amazon注文/i.test(fullText)) store = 'Amazon';
-  else if (/Yahoo!ショッピング|shopping\.yahoo\.co\.jp/i.test(fullText)) store = 'Yahoo!ショッピング';
-  else if (/メルカリ|mercari/i.test(fullText)) store = 'メルカリ';
-  else if (/ヨドバシ|yodobashi/i.test(fullText)) store = 'ヨドバシ・ドット・コム';
-
-  let date = new Date().toISOString().slice(0, 10);
-  const ymdMatch = fullText.match(/(?:注文日|購入日|ご注文日|Date)?\s*[:：]?\s*(20\d{2})[年\/\-](\d{1,2})[月\/\-](\d{1,2})日?/);
-  if (ymdMatch) {
-    date = `${ymdMatch[1]}-${ymdMatch[2].padStart(2, '0')}-${ymdMatch[3].padStart(2, '0')}`;
-  } else {
-    const mdMatch = fullText.match(/(?:注文日|購入日|ご注文日)\s*[:：]?\s*(\d{1,2})[月\/](\d{1,2})日?/);
-    if (mdMatch) {
-      const yr = appData.currentMonth.slice(0, 4);
-      date = `${yr}-${mdMatch[1].padStart(2, '0')}-${mdMatch[2].padStart(2, '0')}`;
-    }
-  }
-
-  let payment = 'クレジット';
-  if (/楽天ペイ/.test(fullText)) payment = '楽天ペイ';
-  else if (/PayPay|ペイペイ/i.test(fullText)) payment = 'ペイペイ';
-  else if (/コンビニ払|代金引換|現金/.test(fullText)) payment = '現金';
-
-  let totalAmount = 0;
-  let pointUsed = 0;
-  const pointMatch = fullText.match(/(?:ポイント利用|利用ポイント|クーポン利用)\s*[:：]?\s*[\-−▲]?\s*([0-9,]+)\s*(?:円|pt|ポイント)?/i);
-  if (pointMatch) pointUsed = Number(pointMatch[1].replace(/,/g, '')) || 0;
-
-  const totalPatterns = [
-    /(?:お支払い金額|お支払金額|ご請求金額|ご請求額|注文合計|合計金額|総合計|支払合計)\s*[:：]?\s*[¥￥]?\s*([0-9,]+)\s*円?/i,
-    /[¥￥]\s*([0-9,]+)\s*(?:\(税込\)|税込)?/
-  ];
-  for (const pat of totalPatterns) {
-    const m = fullText.match(pat);
-    if (m) {
-      const v = Number(m[1].replace(/,/g, ''));
-      if (v > 0) { totalAmount = v; break; }
-    }
-  }
-
-  const items = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (/^(?:小計|送料|合計|お支払|ご請求|ポイント|クーポン|消費税|注文番号|お届け|日時|支払方法)/.test(line)) continue;
-    if (line.includes('|') || line.includes('｜')) {
-      const cols = line.replace(/^[・\-\*\s]+/, '').split(/[|｜]/).map(c => c.trim());
-      if (cols.length >= 2) {
-        const p = Number(cols[1].replace(/[^\d]/g, ''));
-        if (p > 0 && cols[0]) { items.push({ name: cols[0].slice(0, 40), price: p }); continue; }
-      }
-    }
-    const priceInLine = line.match(/(.+?)\s+(?:[¥￥]\s*([0-9,]+)|([0-9,]+)\s*円)(?:\s*[×xX＊*]\s*(\d+))?/);
-    if (priceInLine) {
-      let itemName = priceInLine[1].replace(/^[・\-\*■◆●\s]+/, '').replace(/(?:価格|単価|金額)\s*[:：]?\s*$/, '').trim();
-      const unitPrice = Number((priceInLine[2] || priceInLine[3]).replace(/,/g, ''));
-      const qty = Number(priceInLine[4] || 1);
-      if (unitPrice > 0 && itemName.length >= 2 && !/^(?:送料|手数料|小計|合計|税込|ポイント)/.test(itemName)) {
-        items.push({ name: itemName.slice(0, 42), price: unitPrice * qty });
-      }
-    }
-  }
-
-  if (totalAmount === 0 && items.length > 0) totalAmount = Math.max(0, items.reduce((s, x) => s + x.price, 0) - pointUsed);
-  if (items.length === 0 && totalAmount > 0) items.push({ name: `${store} 購入品`, price: totalAmount });
-
-  return { store, date, payment, totalAmount, pointUsed, items };
-}
-
-function previewNetOrderText() {
-  const raw = document.getElementById('netOrderTextInput').value;
-  const box = document.getElementById('netOrderPreviewBox');
-  if (!raw.trim()) { box.style.display = 'none'; return; }
-  const p = parseNetOrderText(raw);
-  if (p.totalAmount <= 0 && p.items.length === 0) {
-    box.style.display = 'block';
-    box.innerHTML = `<div style="font-size:12px;color:var(--text-sub);">注文メールの本文を貼り付けると、自動で店名・日付・金額を読み取るよっ♪</div>`;
-    return;
-  }
-  const curCat = document.getElementById('netOrderCatSelect')?.value || '食費、日用品';
-  box.style.display = 'block';
-  box.innerHTML = `
-    <div style="font-weight:800;font-size:13px;color:var(--pink-600);margin-bottom:6px;">
-      ✨ 自動解析結果：${escapeHtml(p.store)}（${p.date}）
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
-      <div>
-        <label class="form-label" style="font-size:11px;">登録ジャンル</label>
-        <select id="netOrderCatSelect" class="select" style="padding:5px 8px;font-size:12px;">
-          ${MAIN_CATEGORIES.map(c => `<option value="${c}" ${c === curCat ? 'selected' : ''}>${c}</option>`).join('')}
-        </select>
-      </div>
-      <div>
-        <label class="form-label" style="font-size:11px;">支払方法</label>
-        <select id="netOrderPaySelect" class="select" style="padding:5px 8px;font-size:12px;">
-          ${['クレジット', '楽天ペイ', 'ペイペイ', '現金'].map(pm => `<option value="${pm}" ${pm === p.payment ? 'selected' : ''}>${pm}</option>`).join('')}
-        </select>
-      </div>
-    </div>
-    ${p.items.map(it => `
-      <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;">
-        <span>・${escapeHtml(it.name)}</span>
-        <b>${yen(it.price)}</b>
-      </div>
-    `).join('')}
-    ${p.pointUsed > 0 ? `<div style="font-size:11px;color:var(--mint);text-align:right;">✨ ポイント・クーポン利用：-${yen(p.pointUsed)}</div>` : ''}
-    <div style="border-top:1.5px solid var(--pink-200);margin-top:6px;padding-top:6px;text-align:right;font-weight:800;font-size:14px;color:var(--pink-600);">
-      登録金額：${yen(p.totalAmount)}
-    </div>
-  `;
-}
-
-function commitNetOrderText() {
-  const raw = document.getElementById('netOrderTextInput').value;
-  const p = parseNetOrderText(raw);
-  if (p.totalAmount <= 0) {
-    showToast('⚠️ 金額が読み取れなかったよっ！合計金額が含まれる部分を貼ってね');
-    return;
-  }
-  const cat = document.getElementById('netOrderCatSelect')?.value || '食費、日用品';
-  const pay = document.getElementById('netOrderPaySelect')?.value || p.payment;
-  const subcat = cat === '食費、日用品' ? '日用消耗品' : (cat === '娯楽等' ? 'ガジェット・趣味' : cat);
-
-  const targetMonth = p.date.slice(0, 7);
-  if (!appData.months[targetMonth]) createMonthStructure(targetMonth);
-  appData.currentMonth = targetMonth;
-
-  const finalItems = (p.items.length === 1)
-    ? [{ name: p.items[0].name, price: p.totalAmount, category: cat, subcat }]
-    : p.items.map(it => ({ name: it.name, price: it.price, category: cat, subcat }));
-
-  getMonthData().transactions.push({
-    id: 'tx_' + Date.now(),
-    date: p.date,
-    category: cat,
-    store: p.store,
-    amount: p.totalAmount,
-    payment: pay,
-    memo: p.pointUsed > 0 ? `ネット購入(pt利用${p.pointUsed}円)` : 'ネット購入',
-    items: finalItems
-  });
-
-  saveData();
-  clearNetOrderText();
-  renderAll();
-  switchTab('home');
-  updateMashiroUI(`「${p.store}」のネット購入（${yen(p.totalAmount)}）を自動で家計簿に登録したよっ♡ 手入力いらずでラクチンだねっ♪`, 'happy');
-  showToast('🛒 ネット購入を自動登録したよっ！');
-}
-
-function clearNetOrderText() {
-  document.getElementById('netOrderTextInput').value = '';
-  document.getElementById('netOrderPreviewBox').style.display = 'none';
 }
 
 /* =========================================
@@ -4953,14 +4771,14 @@ function toggleScheduledSubPaid(id, checked) {
 
 function openAddSubModal() {
   document.getElementById('newSubName').value = '';
-  document.getElementById('newSubDay').value = '10';
+  document.getElementById('newSubDay').value = 10;
   document.getElementById('newSubAmount').value = '';
   document.getElementById('addSubModal').classList.add('show');
 }
 
 function addScheduledSub() {
   const name = document.getElementById('newSubName').value.trim();
-  const day = Math.min(31, Math.max(1, Number(document.getElementById('newSubDay').value || 1)));
+  const day = Math.min(31, Math.max(1, Number(document.getElementById('newSubDay').value || 10)));
   const amount = Number(document.getElementById('newSubAmount').value || 0);
   const payment = document.getElementById('newSubPay').value;
   const category = document.getElementById('newSubCat').value;
@@ -4972,17 +4790,22 @@ function addScheduledSub() {
   if (!Array.isArray(mData.scheduledSubs)) mData.scheduledSubs = [];
   mData.scheduledSubs.push({
     id: 'sub_' + Date.now(),
-    name, day, amount, payment, category,
+    name,
+    day,
+    amount,
+    payment,
+    category,
     subcat: category === 'サブスク' ? 'サブスク・アプリ' : category,
     paid: false
   });
   saveData();
   closeModal('addSubModal');
   renderAll();
-  showToast('📅 定期引き落とし予定を追加したよっ！');
+  showToast(`📅 毎月${day}日の「${name}」を追加したよっ！`);
 }
 
 function deleteScheduledSub(id) {
+  if (!confirm('この定期引き落とし予定を削除する？')) return;
   const mData = getMonthData();
   mData.scheduledSubs = (mData.scheduledSubs || []).filter(s => s.id !== id);
   saveData();
@@ -4991,114 +4814,153 @@ function deleteScheduledSub(id) {
 
 function renderMonthlyTrend() {
   const keys = Object.keys(appData.months).sort();
+  const summaryEl = document.getElementById('monthComparisonSummary');
+  const tableEl = document.getElementById('monthlyTrendTable');
+  const canvas = document.getElementById('monthlyTrendChart');
+  if (!summaryEl || !tableEl || !canvas) return;
+
   const curIdx = keys.indexOf(appData.currentMonth);
   const curStats = calcMonthStats(appData.months[appData.currentMonth]);
 
-  const compEl = document.getElementById('monthComparisonSummary');
   if (curIdx > 0) {
     const prevKey = keys[curIdx - 1];
     const prevStats = calcMonthStats(appData.months[prevKey]);
     const diffExp = curStats.totalProjected - prevStats.totalProjected;
     const diffVar = curStats.varActualTotal - prevStats.varActualTotal;
-    const isBetter = diffExp <= 0;
-    compEl.innerHTML = `
-      <div style="background:${isBetter ? 'var(--mint-bg)' : 'var(--amber-bg)'};border:1.5px solid ${isBetter ? '#a7f3d0' : '#fde68a'};border-radius:14px;padding:11px 13px;">
-        <div style="font-size:12px;font-weight:800;color:${isBetter ? '#065f46' : '#92400e'};margin-bottom:4px;">
-          💌 マシロの前月（${prevKey}）比較レポート
-        </div>
-        <div style="font-size:12.5px;line-height:1.55;">
-          総支出見込み：<b>${yen(curStats.totalProjected)}</b>（前月比 <b style="color:${isBetter ? 'var(--mint)' : 'var(--red)'};">${diffExp >= 0 ? '+' : ''}${yen(diffExp)}</b>）<br>
-          変動費合計：<b>${yen(curStats.varActualTotal)}</b>（前月比 <b>${diffVar >= 0 ? '+' : ''}${yen(diffVar)}</b>）
-        </div>
+    summaryEl.innerHTML = `
+      <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:11px 12px;font-size:12.5px;line-height:1.6;">
+        <div style="font-weight:800;color:var(--pink-600);margin-bottom:4px;">🆚 前月（${prevKey}）との比較通信簿</div>
+        <div>・見込み支出合計：<b>${yen(curStats.totalProjected)}</b>（前月比 <b style="color:${diffExp <= 0 ? 'var(--mint)' : 'var(--red)'};">${diffExp > 0 ? '+' : ''}${yen(diffExp)}</b>）</div>
+        <div>・変動費実績：<b>${yen(curStats.varActualTotal)}</b>（前月比 <b style="color:${diffVar <= 0 ? 'var(--mint)' : 'var(--red)'};">${diffVar > 0 ? '+' : ''}${yen(diffVar)}</b>）</div>
       </div>
     `;
   } else {
-    compEl.innerHTML = `
+    summaryEl.innerHTML = `
       <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--text-sub);">
-        ✨ 上の「＋月」から翌月の家計簿を作成すると、前月との節約比較レポートや複数月の推移グラフが見られるようになるよっ♡
+        右上の「＋月」ボタンで翌月を作ると、前月との節約比較や推移グラフがどんどん育っていくよっ♡
       </div>
     `;
   }
 
-  const canvas = document.getElementById('monthlyTrendChart');
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   const recentKeys = keys.slice(-6);
-  const series = recentKeys.map(k => ({ key: k, stats: calcMonthStats(appData.months[k]) }));
-  const maxVal = Math.max(...series.map(x => Math.max(x.stats.incTotal, x.stats.totalProjected, 10000)));
+  const statsList = recentKeys.map(k => ({ key: k, s: calcMonthStats(appData.months[k]) }));
+  const maxVal = Math.max(...statsList.map(x => Math.max(x.s.totalBudget, x.s.totalProjected)), 50000);
 
-  const padL = 18, padR = 18, padT = 22, padB = 34;
-  const chartW = canvas.width - padL - padR;
-  const chartH = canvas.height - padT - padB;
-  const groupW = chartW / Math.max(1, series.length);
+  const padL = 16, padR = 16, padT = 22, padB = 34;
+  const w = canvas.width - padL - padR;
+  const h = canvas.height - padT - padB;
+  const groupW = w / Math.max(1, statsList.length);
 
   ctx.strokeStyle = '#ffd6e6';
   ctx.beginPath();
-  ctx.moveTo(padL, padT + chartH);
-  ctx.lineTo(padL + chartW, padT + chartH);
+  ctx.moveTo(padL, padT + h);
+  ctx.lineTo(padL + w, padT + h);
   ctx.stroke();
 
-  series.forEach((item, i) => {
-    const cx = padL + i * groupW + groupW / 2;
-    const barW = Math.min(22, groupW * 0.3);
-    const incH = Math.round((item.stats.incTotal / maxVal) * chartH);
-    const expH = Math.round((item.stats.totalProjected / maxVal) * chartH);
+  statsList.forEach((item, idx) => {
+    const cx = padL + idx * groupW + groupW / 2;
+    const barW = Math.min(22, groupW * 0.28);
+    const bH = Math.round((item.s.totalBudget / maxVal) * h);
+    const aH = Math.round((item.s.totalProjected / maxVal) * h);
 
-    ctx.fillStyle = '#34d399';
-    ctx.fillRect(cx - barW - 2, padT + chartH - incH, barW, incH);
-
+    ctx.fillStyle = '#ffc2d9';
+    ctx.fillRect(cx - barW - 2, padT + h - bH, barW, bH);
     ctx.fillStyle = '#f2448b';
-    ctx.fillRect(cx + 2, padT + chartH - expH, barW, expH);
+    ctx.fillRect(cx + 2, padT + h - aH, barW, aH);
 
     ctx.fillStyle = '#3b2832';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(item.key.slice(2).replace('-', '/'), cx, padT + chartH + 16);
+    ctx.fillText(item.key.slice(2), cx, padT + h + 15);
   });
 
-  ctx.textAlign = 'left';
-  ctx.font = '11px sans-serif';
-  ctx.fillStyle = '#34d399';
-  ctx.fillRect(padL, 5, 10, 10);
-  ctx.fillStyle = '#3b2832';
-  ctx.fillText('収入合計', padL + 14, 14);
-  ctx.fillStyle = '#f2448b';
-  ctx.fillRect(padL + 84, 5, 10, 10);
-  ctx.fillStyle = '#3b2832';
-  ctx.fillText('支出見込み', padL + 98, 14);
-
-  document.getElementById('monthlyTrendTable').innerHTML = series.slice().reverse().map(item => `
+  tableEl.innerHTML = statsList.slice().reverse().map(item => `
     <div class="fixed-row">
       <div>
         <div style="font-weight:800;font-size:13.5px;">📅 ${item.key}</div>
-        <div style="font-size:11px;color:var(--text-sub);">収入 ${yen(item.stats.incTotal)} ／ 支出見込 ${yen(item.stats.totalProjected)}</div>
+        <div style="font-size:11px;color:var(--text-sub);">予算 ${yen(item.s.totalBudget)} ／ 楽天残 ${yen(item.s.rakutenPayRemaining)}</div>
       </div>
       <div style="text-align:right;">
-        <div style="font-size:11px;color:var(--text-sub);">予定後収支</div>
-        <b style="font-size:14px;color:${item.stats.projectedBalanceAll >= 0 ? 'var(--mint)' : 'var(--red)'};">${yen(item.stats.projectedBalanceAll)}</b>
+        <div style="font-weight:800;font-size:14px;color:var(--pink-600);">見込 ${yen(item.s.totalProjected)}</div>
+        <div style="font-size:11px;color:var(--mint);font-weight:700;">給料残 ${yen(item.s.projectedBalanceSalary)}</div>
       </div>
     </div>
   `).join('');
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('show');
-}
-function closeModalOnBg(e, id) {
-  if (e.target.id === id) closeModal(id);
+function copyAiPrompt(type) {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let promptText = '';
+  if (type === 'receipt') {
+    promptText = `このレシート（または注文画面）の画像を読み取って、私の家計簿アプリ「マシロ家計簿 DX」にそのまま貼り付けられる以下の【レシート記録】フォーマットで出力してください。
+
+【出力ルール】
+・割引やポイント利用、クーポン値引きがある場合は、マイナス金額の行（例：・クーポン割引 | -100 | 食費、日用品 | 消費税・調整）として含め、実際の支払合計金額と1円単位で一致させてください。
+・大分類は必ず「食費、日用品」「サブスク」「娯楽等」「雑費」「ガソリン」のいずれかにしてください。
+・細分類は以下のいずれかから最も適切なものを選んでください：
+  [食材（肉・魚・野菜） / 卵・乳製品・大豆製品 / お米・パン・麺類 / 調味料・スパイス・乾物 / 惣菜・弁当・外食 / お菓子・デザート / 飲料（スーパー・コンビニ） / 日用消耗品 / 衛生・ケア用品 / キッチン・洗濯用品 / 漫画・書籍 / ゲーム・課金 / ガジェット・趣味 / 娯楽・お出かけ / 推し活・グッズ / 自販機 / サブスク・アプリ / ガソリン・車関連 / 雑費・その他 / 消費税・調整]
+・コードブロック（\`\`\`text）で囲んで出力してください。
+
+【出力フォーマット】
+【レシート記録】
+日付: YYYY-MM-DD（不明な場合は ${todayStr}）
+店名: 店舗名
+支払: 楽天ペイ（または クレジット / 現金 / ペイペイ）
+---
+・商品名1 | 金額 | 大分類 | 細分類
+・商品名2 | 金額 | 大分類 | 細分類`;
+  } else {
+    promptText = `このクレジットカード利用明細の画像（またはPDF）を読み取って、私の家計簿アプリ「マシロ家計簿 DX」のクレカ明細照合チェッカーにそのまま貼り付けられる形式で出力してください。
+
+【出力ルール】
+・1明細につき1行で「YYYY-MM-DD | 利用店名 | 金額」の形式にしてください。
+・金額は半角数字のみ（カンマや円マークなし）、返金やマイナス表記は「-500」のようにマイナスをつけてください。
+・利用店名は明細に書かれている表記（例：AMAZON DOWNLOADS や GOOGLE PLAY JAPAN など）をそのまま正確に書き出してください。
+・合計行やポイント案内などの不要な行は省き、明細行だけをコードブロック（\`\`\`text）で出力してください。
+
+【出力フォーマット】
+2026-12-01 | 利用店名1 | 1500
+2026-12-03 | 利用店名2 | 980`;
+  }
+
+  navigator.clipboard.writeText(promptText).then(() => {
+    showToast('📋 AI用指示文をコピーしたよっ！画像と一緒に貼ってね♡');
+    updateMashiroUI('指示文をコピーしたよっ♪ チャットにレシートや明細の画像と一緒に貼り付けて送ってねっ♡', 'happy');
+  }).catch(() => {
+    alert(promptText);
+  });
 }
 
-function initLockScreen() {
-  const btn = document.getElementById('lockStatusBtn');
-  if (appData.passcode) {
-    btn.textContent = '🔒 ロック中';
-    document.getElementById('lockScreen').classList.add('show');
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+function openLockModal() {
+  document.getElementById('passcodeInput').value = appData.passcode || '';
+  document.getElementById('lockModal').classList.add('show');
+}
+
+function savePasscode() {
+  const val = document.getElementById('passcodeInput').value.replace(/\D/g, '').slice(0, 4);
+  appData.passcode = val;
+  saveData();
+  updateLockBadge();
+  closeModal('lockModal');
+  showToast(val ? '🔒 4桁パスコードを設定したよっ！' : '🔓 パスコードを解除したよっ！');
+}
+
+function updateLockBadge() {
+  document.getElementById('lockStatusBtn').textContent = appData.passcode ? '🔒 ロック中' : '🔓 ロック';
+}
+
+function checkInitialLock() {
+  updateLockBadge();
+  if (appData.passcode && appData.passcode.length === 4) {
     const av = document.getElementById('lockAvatar');
     const src = appData.images.normal;
-    av.innerHTML = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('love');
-  } else {
-    btn.textContent = '🔓 パス設定';
+    av.innerHTML = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('shy');
+    document.getElementById('lockScreen').classList.add('show');
   }
 }
 
@@ -5107,92 +4969,48 @@ function pressPin(digit) {
   pinBuffer += digit;
   updatePinDots();
   if (pinBuffer.length === 4) {
-    setTimeout(() => {
-      if (pinBuffer === appData.passcode) {
-        document.getElementById('lockScreen').classList.remove('show');
-        pinBuffer = '';
-        updatePinDots();
-        updateMashiroUI('おかえりなさいっ、だいきくん♡ 今日も一緒に家計簿がんばろっ♪', 'love');
-      } else {
-        document.getElementById('lockMsg').textContent = 'あれれ？番号が違うみたい…もう一回入れてみてねっ🥺';
-        pinBuffer = '';
-        updatePinDots();
-      }
-    }, 150);
+    if (pinBuffer === appData.passcode) {
+      document.getElementById('lockScreen').classList.remove('show');
+      pinBuffer = '';
+      updatePinDots();
+      updateMashiroUI('おかえりなさいっ、だいきくん♡ 今日も一緒に頑張ろうねっ♪', 'happy');
+    } else {
+      document.getElementById('lockMsg').textContent = 'あれれ？番号が違うみたい…もう一回入れてみてねっ💦';
+      setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 450);
+    }
   }
 }
 function clearPin() { pinBuffer = ''; updatePinDots(); }
 function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
 function updatePinDots() {
-  document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => {
-    d.classList.toggle('filled', i < pinBuffer.length);
+  document.querySelectorAll('#pinDots .pin-dot').forEach((d, idx) => {
+    d.classList.toggle('filled', idx < pinBuffer.length);
   });
 }
 
-function openLockModal() {
-  document.getElementById('passcodeInput').value = appData.passcode || '';
-  document.getElementById('lockModal').classList.add('show');
+function setupManifest() {
+  const manifest = {
+    name: 'マシロの愛妻家計簿 DX ♡',
+    short_name: 'マシロ家計簿',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#fff5f8',
+    theme_color: '#ff7eb3'
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(blob);
+  document.head.appendChild(link);
 }
 
-function savePasscode() {
-  const val = document.getElementById('passcodeInput').value.trim();
-  if (val && !/^\d{4}$/.test(val)) {
-    showToast('⚠️ 4桁の数字で入れてねっ！');
-    return;
-  }
-  appData.passcode = val;
-  saveData();
-  closeModal('lockModal');
-  document.getElementById('lockStatusBtn').textContent = val ? '🔒 ロック中' : '🔓 パス設定';
-  showToast(val ? '🔒 4桁ロックを設定したよっ！' : '🔓 ロックを解除したよっ！');
-}
-
-/* =========================================
-   AI読取用プロンプト ワンタップコピー機能
-   ========================================= */
-function copyAiPrompt(type) {
-  let promptText = '';
-  if (type === 'receipt') {
-    promptText = `添付したレシート画像を読み取り、家計簿アプリにそのまま貼り付けられる以下の形式のみで出力してください。解説や挨拶は不要です。
-
-【レシート記録】
-日付: YYYY-MM-DD
-店名: 店舗名
-支払: 楽天ペイ（または クレジット / 現金 / ペイペイ）
----
-・商品名 | 金額(半角数字のみ) | 大分類 | 細分類
-
-【分類ルール】
-・大分類は必ず「食費、日用品」「サブスク」「娯楽等」「雑費」「ガソリン」のいずれか1つを選ぶこと。
-・細分類は以下から最も近いものを1つ選ぶこと：
-  食材（肉・魚・野菜） / 卵・乳製品・大豆製品 / お米・パン・麺類 / 調味料・スパイス・乾物 / 惣菜・弁当・外食 / お菓子・デザート / 飲料（スーパー・コンビニ） / 日用消耗品 / 衛生・ケア用品 / キッチン・洗濯用品 / 漫画・書籍 / ゲーム・課金 / ガジェット・趣味 / 娯楽・お出かけ / 推し活・グッズ / 自販機 / サブスク・アプリ / ガソリン・車関連 / 雑費・その他 / 消費税・調整
-・値引やクーポンがある場合はマイナス金額（例: -50）で1行として記載すること。`;
-  } else {
-    promptText = `添付したクレジットカード利用明細の画像（またはPDF）を読み取り、家計簿アプリの照合機能にそのまま貼り付けられる以下の1行1件形式のみで出力してください。解説や挨拶は不要です。
-
-YYYY-MM-DD | 利用店名 | 今回請求金額(半角数字のみ)
-
-【抽出ルール】
-・1行につき1明細とし、「日付 | 店名 | 金額」を半角パイプ「|」で区切ること。
-・金額はカンマや「円」「¥」を外した半角数字のみにすること（返金・相殺は -6900 のようにマイナス表記）。
-・分割払いや2回払いの場合は、利用総額ではなく「今回請求分の金額」を記載すること。
-・ポイントや広告バナー、合計欄などのノイズ行は除外し、実際の利用明細行のみを抽出すること。`;
-  }
-
-  navigator.clipboard.writeText(promptText).then(() => {
-    showToast(type === 'receipt'
-      ? '📋 レシート読取用AIプロンプトをコピーしたよっ！'
-      : '📋 クレカ明細読取用AIプロンプトをコピーしたよっ！');
-    updateMashiroUI('別チャット用のAI指示文をコピーしたよっ♪ 画像と一緒にそのまま貼り付けて送信してねっ♡', 'happy');
-  }).catch(() => {
-    alert(promptText);
-  });
-}
-
-initManualForm();
-initLockScreen();
-renderAll();
-updateMashiroUI();
+window.addEventListener('DOMContentLoaded', () => {
+  setupManifest();
+  initManualForm();
+  checkInitialLock();
+  renderAll();
+  updateMashiroUI();
+});
 </script>
 </body>
 </html>

@@ -1001,12 +1001,15 @@
     </div>
 
     <div id="inputModeReceipt" class="card">
-      <h2 class="card-title">
+      <h2 class="card-title" style="flex-wrap:wrap;gap:6px;">
         <span>📸 マシロ文章化レシート一括読込</span>
-        <button class="icon-btn" onclick="fillSampleReceipt()">サンプル入力</button>
+        <div style="display:flex;gap:5px;">
+          <button class="icon-btn" style="background:var(--pink-500);color:#fff;border-color:var(--pink-500);" onclick="copyAiPrompt('receipt')">📋 AI指示文コピー</button>
+          <button class="icon-btn" onclick="fillSampleReceipt()">サンプル</button>
+        </div>
       </h2>
       <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.5;">
-        チャットでマシロにレシート写真を見せて作成された<b>【レシート記録】テキスト</b>を貼り付けてねっ♪ 食費・日用品・飲料まで1品ずつ自動でデータ化されるよ♡
+        別チャットでレシート写真を送るときは、上の<b>「📋 AI指示文コピー」</b>を押して写真と一緒に貼ってねっ♪ 出てきた<b>【レシート記録】テキスト</b>を下に貼れば1品ずつ自動登録されるよ♡
       </p>
       <div class="form-group">
         <textarea id="receiptTextInput" class="textarea" placeholder="例：&#10;【レシート記録】&#10;日付: 2026-12-03&#10;店名: 松源&#10;支払: 楽天ペイ&#10;---&#10;・国産豚こま切れ | 580 | 食費、日用品 | 食材（肉・魚・野菜）" oninput="previewReceiptText()"></textarea>
@@ -1214,16 +1217,17 @@
 
     <div id="analyticsCard" style="display:none;">
       <div class="card">
-        <h2 class="card-title">
+        <h2 class="card-title" style="flex-wrap:wrap;gap:6px;">
           <span>💳 クレカ利用明細 自動照合チェッカー</span>
-          <div style="display:flex;gap:5px;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="icon-btn" style="background:var(--pink-500);color:#fff;border-color:var(--pink-500);" onclick="copyAiPrompt('card')">📋 AI指示文コピー</button>
             <button class="icon-btn" onclick="openAliasModal()">🏷️ 別名辞書</button>
             <button class="icon-btn" onclick="clearCardReconcile()">クリア</button>
           </div>
         </h2>
         <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.55;">
           クレカ明細のPDFテキストやスクショの文章をそのまま貼り付けてねっ♪<br>
-          <b>「マンガ ＝ AMAZON DOWNLOADS / GOOGLE KODANSHA / LINE MANGA / KAKAO PICC」</b>などの別名辞書も搭載済みだから、表記が違っても自動で照合するよ♡
+          別チャットで明細スクショを読み取らせるときは、上の<b>「📋 AI指示文コピー」</b>を押して画像と一緒に送れば専用形式で出してくれるよ♡
         </p>
         <div class="form-group">
           <textarea id="cardReconcileInput" class="textarea" placeholder="例：2026-12-01 | タブレット | 22100&#10;または明細PDFからコピーした文章をそのまま貼り付け♪" oninput="runCardReconciliation()"></textarea>
@@ -1400,7 +1404,7 @@
     <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;">
       <div style="font-size:12px;font-weight:800;color:var(--pink-600);margin-bottom:6px;">＋ 新しい別名ルールを追加</div>
       <div class="form-row-2" style="margin-bottom:6px;">
-        <input type="text" id="newAliasLabel" class="input" placeholder="家計簿での名前（例：マンガ）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="text" id="newAliasLabel" class="input" placeholder="家計簿での名前（例：ラノベ）" style="padding:7px 9px;font-size:12.5px;">
         <select id="newAliasCat" class="select" style="padding:7px 9px;font-size:12.5px;">
           <option value="娯楽等">娯楽等</option>
           <option value="サブスク">サブスク</option>
@@ -1410,7 +1414,7 @@
         </select>
       </div>
       <div class="form-group" style="margin-bottom:6px;">
-        <input type="text" id="newAliasKeywords" class="input" placeholder="明細表記（カンマ区切り・例：BOOKWALKER, DMM）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="text" id="newAliasKeywords" class="input" placeholder="明細表記（カンマ区切り・例：AMAZON DOWNLOADS, DMM）" style="padding:7px 9px;font-size:12.5px;">
       </div>
       <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="addCardAliasRule()">💖 辞書に追加する</button>
     </div>
@@ -1514,23 +1518,23 @@
       </div>
       <div style="display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;">
         <input type="text" id="rtIcon" class="input" placeholder="⚡" style="padding:7px 6px;font-size:16px;text-align:center;" title="アイコン絵文字" oninput="sanitizeRoutineIconInput(this)">
-        <input type="text" id="rtLabel" class="input" placeholder="表示名（例：マンガ）" style="padding:7px 9px;font-size:12.5px;">
-        <input type="number" id="rtAmount" class="input" placeholder="金額（例：300）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="text" id="rtLabel" class="input" placeholder="表示名（例：ラノベ）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="number" id="rtAmount" class="input" placeholder="金額（例：750）" style="padding:7px 9px;font-size:12.5px;">
       </div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;align-items:center;">
         <span style="font-size:10.5px;font-weight:700;color:var(--text-sub);">よく使うアイコン:</span>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('⚡')">⚡</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('📚')">📚</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('📖')">📖</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('☕')">☕</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🍱')">🍱</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🍔')">🍔</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('⛽')">⛽</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🎮')">🎮</button>
-        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🧻')">🧻</button>
         <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('💖')">💖</button>
       </div>
       <div class="form-row-2" style="margin-top:6px;">
-        <input type="text" id="rtStore" class="input" placeholder="店名（例：マンガ）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="text" id="rtStore" class="input" placeholder="店名（例：ラノベ）" style="padding:7px 9px;font-size:12.5px;">
         <select id="rtPay" class="select" style="padding:7px 9px;font-size:12.5px;">
           <option value="クレジット">クレジット</option>
           <option value="楽天ペイ">楽天ペイ</option>
@@ -1540,8 +1544,8 @@
       </div>
       <div class="form-row-2" style="margin-top:6px;">
         <select id="rtCat" class="select" style="padding:7px 9px;font-size:12.5px;">
-          <option value="食費、日用品">食費、日用品</option>
           <option value="娯楽等">娯楽等</option>
+          <option value="食費、日用品">食費、日用品</option>
           <option value="雑費">雑費</option>
           <option value="ガソリン">ガソリン</option>
           <option value="サブスク">サブスク</option>
@@ -1693,6 +1697,16 @@ function getDefaultCardAliases() {
         'GOOGLE LINE MANGA',
         'GOOGLE KAKAO PICC',
         'GOOGLE KAKAO PI OC'
+      ]
+    },
+    {
+      id: 'al_ranobe',
+      label: 'ラノベ',
+      category: '娯楽等',
+      keywords: [
+        'AMAZON DOWNLOADS',
+        'AMAZON DOVIKLOADS',
+        'ΑMAZON DOWNLOADS'
       ]
     },
     {
@@ -1892,8 +1906,9 @@ function getFixedEffectiveActual(f) {
 function getDefaultRoutines() {
   return [
     { id: 'rt_manga', icon: '📚', label: 'マンガ', store: 'マンガ', amount: 300, payment: 'クレジット', category: '娯楽等', subcat: '漫画・書籍', pinned: true },
+    { id: 'rt_ranobe', icon: '📖', label: 'ラノベ', store: 'ラノベ', amount: 750, payment: 'クレジット', category: '娯楽等', subcat: '漫画・書籍', pinned: true },
     { id: 'rt_1', icon: '☕', label: '自販機ドリンク', store: '自販機', amount: 150, payment: '楽天ペイ', category: '食費、日用品', subcat: '自販機', pinned: true },
-    { id: 'rt_2', icon: '🍱', label: 'ほっともっと弁当', store: 'ほっともっと', amount: 650, payment: '楽天ペイ', category: '食費、日用品', subcat: '惣菜・弁当・外食', pinned: true },
+    { id: 'rt_2', icon: '🍱', label: 'ほっともっと弁当', store: 'ほっともっと', amount: 650, payment: '楽天ペイ', category: '食費、日用品', subcat: '惣菜・弁当・外食', pinned: false },
     { id: 'rt_3', icon: '🍔', label: 'マック定番セット', store: 'マクドナルド', amount: 750, payment: '楽天ペイ', category: '食費、日用品', subcat: '惣菜・弁当・外食', pinned: false },
     { id: 'rt_4', icon: '⛽', label: 'ガソリン給油', store: 'ガソリンスタンド', amount: 3000, payment: 'クレジット', category: 'ガソリン', subcat: 'ガソリン・車関連', pinned: false }
   ];
@@ -3936,7 +3951,7 @@ function clearNetOrderText() {
 function normalizeAliasStr(s) {
   return String(s || '')
     .toUpperCase()
-    .replace(/Α/g, 'A') // ギリシャ文字ΑのOCR誤認識対策
+    .replace(/Α/g, 'A')
     .replace(/[\s\.\-\*＿_・\/]/g, '');
 }
 
@@ -3960,16 +3975,13 @@ function areStoresAliasMatched(txStore, cardStore, aliasInfo) {
   const nCard = normalizeAliasStr(cardStore);
   if (!nTx || !nCard) return false;
 
-  // 1. 直接の部分一致（3文字以上）
   if (nTx.length >= 2 && nCard.length >= 2) {
     if (nTx.includes(nCard.slice(0, 3)) || nCard.includes(nTx.slice(0, 3))) return true;
   }
 
-  // 2. 別名辞書によるマッチング（例: txStore="マンガ", aliasInfo.label="マンガ"）
   if (aliasInfo) {
     const nLabel = normalizeAliasStr(aliasInfo.label);
     if (nLabel && (nTx.includes(nLabel) || nLabel.includes(nTx))) return true;
-    // 同じ辞書グループに属する別名同士の照合
     for (const rule of (appData.cardAliases || [])) {
       const rLabel = normalizeAliasStr(rule.label);
       if (rLabel === nLabel) {
@@ -3985,7 +3997,6 @@ function areStoresAliasMatched(txStore, cardStore, aliasInfo) {
 
 function parseCleanNumberToken(str) {
   if (!str) return NaN;
-  // "20, 302" や "38 419" や "2. 980" のようなPDFコピペ特有の区切りを綺麗に整形
   const cleaned = String(str)
     .replace(/[¥￥円]/g, '')
     .replace(/,\s+/g, '')
@@ -4005,7 +4016,6 @@ function parseCardStatementLines(raw) {
   for (const line of lines) {
     if (line.startsWith('【') || line.startsWith('---')) continue;
 
-    // パターンA: PDF明細コピペ形式（"2026/09/19 | AMAZON DOWNLOADS | 1 | 161 | 0 | 161..." や店名空欄行）
     if (line.includes('|') || line.includes('｜')) {
       const cols = line.split(/[|｜]/).map(c => c.trim());
       const dateMatch = cols[0].match(/(?:(20\d{2})[\/\-年])?(\d{1,2})[\/\-月](\d{1,2})日?/);
@@ -4018,16 +4028,14 @@ function parseCardStatementLines(raw) {
         let store = cols[1] || '';
         let amount = NaN;
 
-        // 3列目以降から「支払い回数 "1"」をスキップして金額を抽出
         for (let i = 2; i < cols.length; i++) {
           const val = parseCleanNumberToken(cols[i]);
           if (!isNaN(val) && val !== 0) {
-            if (i === 2 && val === 1 && cols.length > 3) continue; // 支払回数1回をスキップ
+            if (i === 2 && val === 1 && cols.length > 3) continue;
             amount = val;
             break;
           }
         }
-        // もし2列目が金額だった場合（例: 2026-12-01 | 3000）
         if (isNaN(amount)) {
           const valCol1 = parseCleanNumberToken(cols[1]);
           if (!isNaN(valCol1) && valCol1 !== 0) {
@@ -4045,7 +4053,6 @@ function parseCardStatementLines(raw) {
       }
     }
 
-    // パターンB: 通常の1行テキスト（"2026-12-01 | タブレット | 22100" や "12/01 お店名 3,000円"）
     const dateMatch = line.match(/(?:(20\d{2})[\/\-年])?(\d{1,2})[\/\-月](\d{1,2})日?/);
     const amtMatches = [...line.matchAll(/(?:[¥￥]\s*(-?[0-9,\.\s]+)|(-?[0-9,\.\s]+)\s*円|\|\s*(-?[0-9,\.\s]+))/g)];
     let amount = NaN;
@@ -4131,7 +4138,6 @@ function runCardReconciliation() {
       return;
     }
 
-    // 0. 楽天ペイ クレカチャージ分との照合（金額一致かつチャージ額 > 0）
     if (!rakutenChargeMatched && sAll.rakutenCharge > 0 && cr.amount === sAll.rakutenCharge) {
       rakutenChargeMatched = true;
       matched.push({
@@ -4142,7 +4148,6 @@ function runCardReconciliation() {
       return;
     }
 
-    // 1. クレカ払いの履歴から検索（別名一致＋金額一致を最優先）
     let exact = creditTxs.find(tx =>
       !usedTxIds.has(tx.id) &&
       Number(tx.amount) === cr.amount &&
@@ -4163,7 +4168,6 @@ function runCardReconciliation() {
       return;
     }
 
-    // 2. 他の支払方法（楽天ペイ・現金等）で誤登録されていないかチェック
     const payMistake = otherTxs.find(tx =>
       !usedTxIds.has(tx.id) &&
       Number(tx.amount) === cr.amount &&
@@ -4175,7 +4179,6 @@ function runCardReconciliation() {
       return;
     }
 
-    // 3. 日付が近く、店名または別名辞書が一致するが金額が違うものをチェック
     const nearTx = [...creditTxs, ...otherTxs].find(tx =>
       !usedTxIds.has(tx.id) &&
       dayDiffAbs(tx.date, cr.date) <= 4 &&
@@ -4650,7 +4653,7 @@ function startEditRoutine(id) {
   document.getElementById('rtAmount').value = Number(r.amount || 0);
   document.getElementById('rtStore').value = r.store || '';
   document.getElementById('rtPay').value = r.payment || 'クレジット';
-  document.getElementById('rtCat').value = MAIN_CATEGORIES.includes(r.category) ? r.category : '食費、日用品';
+  document.getElementById('rtCat').value = MAIN_CATEGORIES.includes(r.category) ? r.category : '娯楽等';
   document.getElementById('rtSubcat').value = r.subcat || '';
 
   document.getElementById('routineFormHeading').textContent = `✏️ 「${r.label}」を編集中`;
@@ -4715,33 +4718,31 @@ function saveRoutineForm() {
   const amount = Number(document.getElementById('rtAmount').value || 0);
   const store = document.getElementById('rtStore').value.trim() || label;
   const payment = document.getElementById('rtPay').value;
-  const rawCat = document.getElementById('rtCat').value;
-  const rawSub = document.getElementById('rtSubcat').value.trim();
+  const category = document.getElementById('rtCat').value;
+  const subcatRaw = document.getElementById('rtSubcat').value.trim();
+  const subcat = subcatRaw || inferSubcatFromKeyword(`${label} ${store}`, category) || category;
+
   if (!label || amount <= 0) {
-    showToast('⚠️ 表示名と金額を入力してねっ！');
+    showToast('⚠️ 表示名と金額を入れてねっ！');
     return;
   }
-  const subcat = inferSubcatFromKeyword(`${label} ${store} ${rawSub}`, rawCat) || rawSub || rawCat;
-  const category = getDefaultMainCatForSubcat(subcat);
 
   if (editingRoutineId) {
-    const target = (appData.routines || []).find(x => x.id === editingRoutineId);
+    const target = (appData.routines || []).find(r => r.id === editingRoutineId);
     if (target) {
       target.icon = icon;
       target.label = label;
-      target.store = store;
       target.amount = amount;
+      target.store = store;
       target.payment = payment;
       target.category = category;
       target.subcat = subcat;
     }
     saveData();
-    cancelRoutineEdit(false);
-    renderRoutineManageList();
+    cancelRoutineEdit(true);
     renderQuickRoutineBar();
-    showToast(`✏️ 「${label}」の定番内容を更新したよっ！`);
+    showToast(`✏️ 「${label}」の内容を更新したよっ！`);
   } else {
-    if (!Array.isArray(appData.routines)) appData.routines = [];
     appData.routines.push({
       id: 'rt_' + Date.now(),
       icon,
@@ -4754,10 +4755,9 @@ function saveRoutineForm() {
       pinned: true
     });
     saveData();
-    cancelRoutineEdit(false);
-    renderRoutineManageList();
+    cancelRoutineEdit(true);
     renderQuickRoutineBar();
-    showToast('⚡ 新しい定番ボタンを追加したよっ！');
+    showToast(`⚡ 「${label}」を定番に追加したよっ！`);
   }
 }
 
@@ -4772,79 +4772,140 @@ function deleteRoutineItem(id) {
 function renderDailyPaceBanner(mData, s) {
   const el = document.getElementById('dailyPaceBanner');
   if (!el) return;
+  const now = new Date();
+  const curYM = now.toISOString().slice(0, 7);
   const [yStr, mStr] = appData.currentMonth.split('-');
-  const y = Number(yStr), m = Number(mStr);
-  const daysInMonth = new Date(y, m, 0).getDate();
-  const today = new Date();
-  const curYM = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  const daysInMonth = new Date(Number(yStr), Number(mStr), 0).getDate();
+
   let remainingDays = daysInMonth;
   if (appData.currentMonth === curYM) {
-    remainingDays = Math.max(1, daysInMonth - today.getDate() + 1);
+    remainingDays = Math.max(1, daysInMonth - now.getDate() + 1);
   } else if (appData.currentMonth < curYM) {
-    remainingDays = 0;
+    remainingDays = 1;
   }
 
-  const varRem = Math.max(0, s.varBudgetTotal - s.varActualTotal);
-  const rakutenRem = Math.max(0, s.rakutenPayProjectedRemaining);
+  const varRem = s.varBudgetTotal - s.varActualTotal;
+  const dailyAllowance = Math.floor(varRem / remainingDays);
+  const rakutenDaily = Math.floor(s.rakutenPayProjectedRemaining / remainingDays);
 
-  if (remainingDays === 0) {
-    el.innerHTML = `<div class="pace-banner"><span>🏁 この月の締切完了！お疲れさまだいきくん♡</span><b>変動費残 ${yen(s.varBudgetTotal - s.varActualTotal)}</b></div>`;
-    return;
-  }
-
-  const dailyAllVar = Math.floor(varRem / remainingDays);
-  const dailyRakuten = Math.floor(rakutenRem / remainingDays);
   el.innerHTML = `
     <div class="pace-banner">
       <div>
-        <div style="font-size:11px;font-weight:800;color:var(--pink-600);">🗓️ 残り <b>${remainingDays}日</b> の1日あたり目安ペース</div>
-        <div style="font-size:11px;color:var(--text-sub);">楽天ペイ予定反映後ベース：<b>${yen(dailyRakuten)} / 日</b></div>
+        <div style="font-size:11px;font-weight:800;color:var(--pink-600);">🏃‍♂️ 残り${remainingDays}日の1日あたり目安</div>
+        <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">楽天ペイ予定残ベース：<b>${yen(rakutenDaily)} / 日</b></div>
       </div>
       <div style="text-align:right;">
-        <div style="font-size:10px;color:var(--text-sub);font-weight:700;">変動費全体目安</div>
-        <div style="font-size:16px;font-weight:800;color:var(--pink-600);">${yen(dailyAllVar)}<span style="font-size:11px;">/日</span></div>
+        <div style="font-size:17px;font-weight:800;color:${dailyAllowance < 0 ? 'var(--red)' : 'var(--pink-600)'};">${yen(dailyAllowance)}<span style="font-size:11px;"> / 日</span></div>
+        <div style="font-size:10px;color:var(--text-sub);">変動費残り ${yen(varRem)}</div>
       </div>
     </div>
   `;
 }
 
+function openCreditCardDetailModal() {
+  const mData = getMonthData();
+  const s = calcMonthStats(mData);
+  const creditTxs = mData.transactions
+    .filter(t => t.payment === 'クレジット')
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const unpaidCreditSubs = (mData.scheduledSubs || []).filter(sub => !sub.paid && sub.payment === 'クレジット');
+
+  const txRowsHtml = creditTxs.length === 0
+    ? `<div style="font-size:12px;color:var(--text-sub);padding:4px 0;">直接のクレカ利用はまだ0件だよっ♪</div>`
+    : creditTxs.map(tx => `
+        <div class="breakdown-row">
+          <div>
+            <div style="font-weight:800;font-size:13px;">${escapeHtml(tx.store)}</div>
+            <div style="font-size:11px;color:var(--text-sub);">📅 ${tx.date} ・ <span class="badge" style="font-size:10px;padding:1px 6px;">${escapeHtml(tx.category)}</span></div>
+          </div>
+          <b style="font-size:14px;color:var(--pink-600);">${yen(tx.amount)}</b>
+        </div>
+      `).join('');
+
+  const unpaidSubHtml = unpaidCreditSubs.length === 0 ? '' : `
+    <div class="breakdown-section" style="background:var(--amber-bg);border-color:#fde68a;">
+      <div class="breakdown-sec-head" style="color:#b45309;border-bottom-color:#fde68a;">
+        <span>⏳ 今月これから引き落とし予定（未確定）</span>
+        <span>${yen(s.subsUnpaidCreditTotal)}</span>
+      </div>
+      ${unpaidCreditSubs.map(sub => `
+        <div class="breakdown-row">
+          <span style="font-size:12.5px;">毎月${sub.day}日・<b>${escapeHtml(sub.name)}</b></span>
+          <b>${yen(sub.amount)}</b>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('creditCardDetailContent').innerHTML = `
+    <div style="background:linear-gradient(135deg,#ff69a5,#f2448b);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:11px;opacity:0.92;font-weight:700;">現在のクレカ請求確定分</div>
+      <div style="font-size:24px;font-weight:800;margin:2px 0;">${yen(s.creditCardBillTotal)}</div>
+      <div style="font-size:11.5px;background:rgba(255,255,255,0.2);padding:4px 9px;border-radius:999px;display:inline-block;">
+        📅 予定込み最終見込み：<b>${yen(s.creditCardProjectedTotal)}</b>
+      </div>
+    </div>
+
+    <div class="breakdown-section">
+      <div class="breakdown-sec-head">
+        <span>⚡ 楽天ペイ クレカチャージ分</span>
+        <span>${yen(s.rakutenCharge)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-sub);">
+        今月の楽天ペイ満額プール ${yen(s.rakutenTargetPool)} に向けたクレカチャージ額だよっ♡
+      </div>
+    </div>
+
+    <div class="breakdown-section">
+      <div class="breakdown-sec-head">
+        <span>🛍️ クレカ直接払い履歴（${creditTxs.length}件）</span>
+        <span>${yen(s.payTotals['クレジット'])}</span>
+      </div>
+      ${txRowsHtml}
+    </div>
+
+    ${unpaidSubHtml}
+  `;
+  document.getElementById('creditCardDetailModal').classList.add('show');
+}
+
 function renderHomeReminders(mData) {
   const el = document.getElementById('homeReminderList');
   if (!el) return;
-  const subs = mData.scheduledSubs || [];
+  const subs = [...(mData.scheduledSubs || [])].sort((a, b) => a.day - b.day);
   if (subs.length === 0) {
     el.innerHTML = `<div style="font-size:12px;color:var(--text-sub);">定期引き落とし予定はまだ登録されていないよっ♪</div>`;
     return;
   }
+
   const today = new Date();
-  const curYM = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  const curYM = today.toISOString().slice(0, 7);
   const todayDay = appData.currentMonth === curYM ? today.getDate() : 1;
 
-  const sorted = [...subs].sort((a, b) => Number(a.day) - Number(b.day));
-  el.innerHTML = sorted.map(sub => {
-    const d = Number(sub.day || 1);
-    const diff = d - todayDay;
-    let statusBadge = '';
+  el.innerHTML = subs.map(sub => {
+    const diffDays = sub.day - todayDay;
+    let badgeHtml = '';
     if (sub.paid) {
-      statusBadge = `<span class="badge mint">✅ 計上済</span>`;
-    } else if (diff < 0) {
-      statusBadge = `<span class="badge amber">⏳ ${d}日予定（未チェック）</span>`;
-    } else if (diff === 0) {
-      statusBadge = `<span class="badge" style="background:var(--red);color:#fff;">🔔 今日引き落とし！</span>`;
-    } else if (diff <= 5) {
-      statusBadge = `<span class="badge amber">⏰ あと${diff}日（${d}日）</span>`;
+      badgeHtml = `<span class="badge mint">✅ 支払済</span>`;
+    } else if (diffDays < 0) {
+      badgeHtml = `<span class="badge amber">🔔 ${sub.day}日予定（確認してね）</span>`;
+    } else if (diffDays === 0) {
+      badgeHtml = `<span class="badge" style="background:var(--red);color:#fff;">🔥 今日 ${sub.day}日引き落とし！</span>`;
+    } else if (diffDays <= 5) {
+      badgeHtml = `<span class="badge amber">⏰ あと${diffDays}日（${sub.day}日）</span>`;
     } else {
-      statusBadge = `<span class="badge">📅 毎月${d}日</span>`;
+      badgeHtml = `<span class="badge">📅 毎月${sub.day}日（あと${diffDays}日）</span>`;
     }
+
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--pink-100);font-size:12.5px;gap:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--pink-200);gap:8px;">
         <label style="display:flex;align-items:center;gap:7px;cursor:pointer;min-width:0;">
-          <input type="checkbox" style="width:17px;height:17px;accent-color:var(--pink-500);" ${sub.paid ? 'checked' : ''} onchange="toggleScheduledSubPaid('${sub.id}', this.checked)">
-          <span style="${sub.paid ? 'text-decoration:line-through;color:var(--text-sub);' : 'font-weight:700;'}">${escapeHtml(sub.name)}</span>
+          <input type="checkbox" style="accent-color:var(--pink-500);width:17px;height:17px;" ${sub.paid ? 'checked' : ''} onchange="toggleScheduledSubPaid('${sub.id}', this.checked)">
+          <span style="font-size:12.5px;font-weight:800;${sub.paid ? 'text-decoration:line-through;color:var(--text-sub);' : ''}">${escapeHtml(sub.name)}</span>
         </label>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          ${statusBadge}
-          <b>${yen(sub.amount)}</b>
+          ${badgeHtml}
+          <b style="font-size:13px;color:var(--pink-600);">${yen(sub.amount)}</b>
         </div>
       </div>
     `;
@@ -4855,18 +4916,18 @@ function renderScheduledSubsInFixedTab() {
   const el = document.getElementById('scheduledSubsList');
   if (!el) return;
   const mData = getMonthData();
-  const subs = mData.scheduledSubs || [];
+  const subs = [...(mData.scheduledSubs || [])].sort((a, b) => a.day - b.day);
   if (subs.length === 0) {
-    el.innerHTML = `<div style="font-size:12px;color:var(--text-sub);padding:6px 0;">定期引き落とし予定はまだないよっ♪ 「＋予定追加」から入れてね♡</div>`;
+    el.innerHTML = `<div style="font-size:12px;color:var(--text-sub);padding:8px;">「＋予定追加」から毎月のサブスクや定期払いを登録できるよっ♪</div>`;
     return;
   }
-  el.innerHTML = [...subs].sort((a, b) => Number(a.day) - Number(b.day)).map(sub => `
+  el.innerHTML = subs.map(sub => `
     <div class="fixed-row">
       <div style="display:flex;align-items:center;gap:10px;">
         <input type="checkbox" class="fixed-check" ${sub.paid ? 'checked' : ''} onchange="toggleScheduledSubPaid('${sub.id}', this.checked)">
         <div>
           <div style="font-weight:800;font-size:13.5px;${sub.paid ? 'text-decoration:line-through;color:var(--text-sub);' : ''}">${escapeHtml(sub.name)}</div>
-          <div style="font-size:11px;color:var(--text-sub);">毎月 <b>${sub.day}日</b> ／ ${escapeHtml(sub.payment)} ／ ${escapeHtml(sub.category)}</div>
+          <div style="font-size:11px;color:var(--text-sub);">毎月${sub.day}日 ・ ${escapeHtml(sub.payment)} ・ ${escapeHtml(sub.category)}</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -4884,7 +4945,9 @@ function toggleScheduledSubPaid(id, checked) {
     sub.paid = checked;
     saveData();
     renderAll();
-    if (checked) showToast(`✅ 「${sub.name}」を支払済みにしたよっ！`);
+    if (checked) {
+      updateMashiroUI(`「${sub.name}」（${yen(sub.amount)}）を支払済みにチェックしたよっ♪ 確定支出に反映されたからねっ♡`, 'happy');
+    }
   }
 }
 
@@ -4926,153 +4989,97 @@ function deleteScheduledSub(id) {
   renderAll();
 }
 
-function openCreditCardDetailModal() {
-  const mData = getMonthData();
-  const s = calcMonthStats(mData);
-  const creditTxs = mData.transactions
-    .filter(t => t.payment === 'クレジット')
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const unpaidCreditSubs = (mData.scheduledSubs || []).filter(sub => !sub.paid && sub.payment === 'クレジット');
-
-  document.getElementById('creditCardDetailContent').innerHTML = `
-    <div style="background:linear-gradient(135deg,#ff69a5,#f2448b);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;">
-      <div style="font-size:11px;opacity:0.92;font-weight:700;">現在のクレカ確定使用料（直接払い＋楽天チャージ）</div>
-      <div style="font-size:24px;font-weight:800;margin:2px 0;">${yen(s.creditCardBillTotal)}</div>
-      <div style="font-size:11.5px;background:rgba(255,255,255,0.2);padding:4px 9px;border-radius:10px;margin-top:4px;">
-        📅 未払い定期予定（${yen(s.subsUnpaidCreditTotal)}）込み見込み：<b>${yen(s.creditCardProjectedTotal)}</b>
-      </div>
-    </div>
-
-    <div class="breakdown-section">
-      <div class="breakdown-sec-head">
-        <span>⚡ 楽天ペイ クレカチャージ分</span>
-        <span>${yen(s.rakutenCharge)}</span>
-      </div>
-      <div style="font-size:11.5px;color:var(--text-sub);">
-        満額目標 ${yen(s.rakutenTargetPool)}（前月繰越 ${yen(s.rakutenCarryover)} ＋ チャージ ${yen(s.rakutenCharge)}）
-      </div>
-    </div>
-
-    <div class="breakdown-section">
-      <div class="breakdown-sec-head">
-        <span>🛍️ クレカ直接払い利用明細（${creditTxs.length}件）</span>
-        <span>${yen(s.payTotals['クレジット'])}</span>
-      </div>
-      ${creditTxs.length === 0
-        ? `<div style="font-size:12px;color:var(--text-sub);">今月のクレカ直接払いはまだないよっ♪</div>`
-        : creditTxs.map(t => `
-            <div class="breakdown-row">
-              <div>
-                <div style="font-weight:700;">${escapeHtml(t.store)}</div>
-                <div style="font-size:10.5px;color:var(--text-sub);">${t.date} ・ ${escapeHtml(t.category)}</div>
-              </div>
-              <b>${yen(t.amount)}</b>
-            </div>
-          `).join('')}
-    </div>
-
-    ${unpaidCreditSubs.length > 0 ? `
-      <div class="breakdown-section" style="background:var(--amber-bg);border-color:#fde68a;">
-        <div class="breakdown-sec-head" style="color:#b45309;border-bottom-color:#fde68a;">
-          <span>⏰ 今後の引き落とし予定（クレカ）</span>
-          <span>${yen(s.subsUnpaidCreditTotal)}</span>
-        </div>
-        ${unpaidCreditSubs.map(sub => `
-          <div class="breakdown-row">
-            <span>毎月${sub.day}日：<b>${escapeHtml(sub.name)}</b></span>
-            <b>${yen(sub.amount)}</b>
-          </div>
-        `).join('')}
-      </div>
-    ` : ''}
-  `;
-  document.getElementById('creditCardDetailModal').classList.add('show');
-}
-
 function renderMonthlyTrend() {
   const keys = Object.keys(appData.months).sort();
-  const rows = keys.map(k => {
-    const st = calcMonthStats(appData.months[k]);
-    return { key: k, label: `${Number(k.slice(5))}月`, stats: st };
-  });
+  const curIdx = keys.indexOf(appData.currentMonth);
+  const curStats = calcMonthStats(appData.months[appData.currentMonth]);
 
-  const curIdx = rows.findIndex(r => r.key === appData.currentMonth);
-  const curRow = rows[curIdx];
-  const prevRow = curIdx > 0 ? rows[curIdx - 1] : null;
-  const sumEl = document.getElementById('monthComparisonSummary');
-  if (sumEl && curRow) {
-    if (!prevRow) {
-      sumEl.innerHTML = `<div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 12px;font-size:12.5px;">
-        📊 現在は <b>${curRow.key}</b> の1ヶ月分のデータが登録されているよっ♪ 翌月を追加すると前月との節約比較通信簿が自動で作られるよっ♡
-      </div>`;
-    } else {
-      const diffExp = curRow.stats.totalActual - prevRow.stats.totalActual;
-      const diffVar = curRow.stats.varActualTotal - prevRow.stats.varActualTotal;
-      const good = diffExp <= 0;
-      sumEl.innerHTML = `
-        <div style="background:${good ? 'var(--mint-bg)' : 'var(--amber-bg)'};border:1.5px solid ${good ? '#a7f3d0' : '#fde68a'};border-radius:14px;padding:11px 12px;font-size:12.5px;">
-          <div style="font-weight:800;color:${good ? '#065f46' : '#b45309'};margin-bottom:4px;">
-            ${good ? '🎉 前月より支出を抑えられてるよっ！さすがだいきくん♡' : '📈 前月よりちょっと支出が増え気味かも！'}
-          </div>
-          <div>・総支出（前月比）：<b>${diffExp >= 0 ? '+' : ''}${yen(diffExp)}</b>（${prevRow.label} ${yen(prevRow.stats.totalActual)} → ${curRow.label} ${yen(curRow.stats.totalActual)}）</div>
-          <div>・変動費（前月比）：<b>${diffVar >= 0 ? '+' : ''}${yen(diffVar)}</b></div>
+  const compEl = document.getElementById('monthComparisonSummary');
+  if (curIdx > 0) {
+    const prevKey = keys[curIdx - 1];
+    const prevStats = calcMonthStats(appData.months[prevKey]);
+    const diffExp = curStats.totalProjected - prevStats.totalProjected;
+    const diffVar = curStats.varActualTotal - prevStats.varActualTotal;
+    const isBetter = diffExp <= 0;
+    compEl.innerHTML = `
+      <div style="background:${isBetter ? 'var(--mint-bg)' : 'var(--amber-bg)'};border:1.5px solid ${isBetter ? '#a7f3d0' : '#fde68a'};border-radius:14px;padding:11px 13px;">
+        <div style="font-size:12px;font-weight:800;color:${isBetter ? '#065f46' : '#92400e'};margin-bottom:4px;">
+          💌 マシロの前月（${prevKey}）比較レポート
         </div>
-      `;
-    }
-  }
-
-  const cv = document.getElementById('monthlyTrendChart');
-  if (cv) {
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const recent = rows.slice(-6);
-    const maxV = Math.max(...recent.map(r => Math.max(r.stats.totalProjected, r.stats.incTotal)), 10000);
-    const padL = 24, padB = 28, padT = 18;
-    const cW = cv.width - padL * 2;
-    const cH = cv.height - padB - padT;
-    const slotW = cW / Math.max(1, recent.length);
-
-    ctx.strokeStyle = '#ffd6e6';
-    ctx.beginPath();
-    ctx.moveTo(padL, padT + cH);
-    ctx.lineTo(padL + cW, padT + cH);
-    ctx.stroke();
-
-    recent.forEach((r, idx) => {
-      const xCenter = padL + idx * slotW + slotW / 2;
-      const barW = Math.min(22, slotW * 0.28);
-
-      const hInc = Math.round((r.stats.incTotal / maxV) * cH);
-      ctx.fillStyle = '#34d399';
-      ctx.fillRect(xCenter - barW - 2, padT + cH - hInc, barW, hInc);
-
-      const hExp = Math.round((r.stats.totalProjected / maxV) * cH);
-      ctx.fillStyle = '#f2448b';
-      ctx.fillRect(xCenter + 2, padT + cH - hExp, barW, hExp);
-
-      ctx.fillStyle = '#3b2832';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(r.label, xCenter, padT + cH + 16);
-    });
-    ctx.textAlign = 'left';
-  }
-
-  const tblEl = document.getElementById('monthlyTrendTable');
-  if (tblEl) {
-    tblEl.innerHTML = [...rows].reverse().map(r => `
-      <div class="fixed-row">
-        <div>
-          <div style="font-weight:800;font-size:13.5px;">${r.key}</div>
-          <div style="font-size:11px;color:var(--text-sub);">収入 ${yen(r.stats.incTotal)} ／ 変動費 ${yen(r.stats.varActualTotal)}</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-weight:800;font-size:14px;color:var(--pink-600);">支出 ${yen(r.stats.totalProjected)}</div>
-          <div style="font-size:11px;color:var(--mint);font-weight:700;">クレカ ${yen(r.stats.creditCardProjectedTotal)}</div>
+        <div style="font-size:12.5px;line-height:1.55;">
+          総支出見込み：<b>${yen(curStats.totalProjected)}</b>（前月比 <b style="color:${isBetter ? 'var(--mint)' : 'var(--red)'};">${diffExp >= 0 ? '+' : ''}${yen(diffExp)}</b>）<br>
+          変動費合計：<b>${yen(curStats.varActualTotal)}</b>（前月比 <b>${diffVar >= 0 ? '+' : ''}${yen(diffVar)}</b>）
         </div>
       </div>
-    `).join('');
+    `;
+  } else {
+    compEl.innerHTML = `
+      <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--text-sub);">
+        ✨ 上の「＋月」から翌月の家計簿を作成すると、前月との節約比較レポートや複数月の推移グラフが見られるようになるよっ♡
+      </div>
+    `;
   }
+
+  const canvas = document.getElementById('monthlyTrendChart');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const recentKeys = keys.slice(-6);
+  const series = recentKeys.map(k => ({ key: k, stats: calcMonthStats(appData.months[k]) }));
+  const maxVal = Math.max(...series.map(x => Math.max(x.stats.incTotal, x.stats.totalProjected, 10000)));
+
+  const padL = 18, padR = 18, padT = 22, padB = 34;
+  const chartW = canvas.width - padL - padR;
+  const chartH = canvas.height - padT - padB;
+  const groupW = chartW / Math.max(1, series.length);
+
+  ctx.strokeStyle = '#ffd6e6';
+  ctx.beginPath();
+  ctx.moveTo(padL, padT + chartH);
+  ctx.lineTo(padL + chartW, padT + chartH);
+  ctx.stroke();
+
+  series.forEach((item, i) => {
+    const cx = padL + i * groupW + groupW / 2;
+    const barW = Math.min(22, groupW * 0.3);
+    const incH = Math.round((item.stats.incTotal / maxVal) * chartH);
+    const expH = Math.round((item.stats.totalProjected / maxVal) * chartH);
+
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(cx - barW - 2, padT + chartH - incH, barW, incH);
+
+    ctx.fillStyle = '#f2448b';
+    ctx.fillRect(cx + 2, padT + chartH - expH, barW, expH);
+
+    ctx.fillStyle = '#3b2832';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(item.key.slice(2).replace('-', '/'), cx, padT + chartH + 16);
+  });
+
+  ctx.textAlign = 'left';
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#34d399';
+  ctx.fillRect(padL, 5, 10, 10);
+  ctx.fillStyle = '#3b2832';
+  ctx.fillText('収入合計', padL + 14, 14);
+  ctx.fillStyle = '#f2448b';
+  ctx.fillRect(padL + 84, 5, 10, 10);
+  ctx.fillStyle = '#3b2832';
+  ctx.fillText('支出見込み', padL + 98, 14);
+
+  document.getElementById('monthlyTrendTable').innerHTML = series.slice().reverse().map(item => `
+    <div class="fixed-row">
+      <div>
+        <div style="font-weight:800;font-size:13.5px;">📅 ${item.key}</div>
+        <div style="font-size:11px;color:var(--text-sub);">収入 ${yen(item.stats.incTotal)} ／ 支出見込 ${yen(item.stats.totalProjected)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:var(--text-sub);">予定後収支</div>
+        <b style="font-size:14px;color:${item.stats.projectedBalanceAll >= 0 ? 'var(--mint)' : 'var(--red)'};">${yen(item.stats.projectedBalanceAll)}</b>
+      </div>
+    </div>
+  `).join('');
 }
 
 function closeModal(id) {
@@ -5082,61 +5089,110 @@ function closeModalOnBg(e, id) {
   if (e.target.id === id) closeModal(id);
 }
 
+function initLockScreen() {
+  const btn = document.getElementById('lockStatusBtn');
+  if (appData.passcode) {
+    btn.textContent = '🔒 ロック中';
+    document.getElementById('lockScreen').classList.add('show');
+    const av = document.getElementById('lockAvatar');
+    const src = appData.images.normal;
+    av.innerHTML = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('love');
+  } else {
+    btn.textContent = '🔓 パス設定';
+  }
+}
+
+function pressPin(digit) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  updatePinDots();
+  if (pinBuffer.length === 4) {
+    setTimeout(() => {
+      if (pinBuffer === appData.passcode) {
+        document.getElementById('lockScreen').classList.remove('show');
+        pinBuffer = '';
+        updatePinDots();
+        updateMashiroUI('おかえりなさいっ、だいきくん♡ 今日も一緒に家計簿がんばろっ♪', 'love');
+      } else {
+        document.getElementById('lockMsg').textContent = 'あれれ？番号が違うみたい…もう一回入れてみてねっ🥺';
+        pinBuffer = '';
+        updatePinDots();
+      }
+    }, 150);
+  }
+}
+function clearPin() { pinBuffer = ''; updatePinDots(); }
+function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+function updatePinDots() {
+  document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => {
+    d.classList.toggle('filled', i < pinBuffer.length);
+  });
+}
+
 function openLockModal() {
   document.getElementById('passcodeInput').value = appData.passcode || '';
   document.getElementById('lockModal').classList.add('show');
 }
 
 function savePasscode() {
-  const val = document.getElementById('passcodeInput').value.replace(/\D/g, '').slice(0, 4);
+  const val = document.getElementById('passcodeInput').value.trim();
+  if (val && !/^\d{4}$/.test(val)) {
+    showToast('⚠️ 4桁の数字で入れてねっ！');
+    return;
+  }
   appData.passcode = val;
   saveData();
-  updateLockBtn();
   closeModal('lockModal');
+  document.getElementById('lockStatusBtn').textContent = val ? '🔒 ロック中' : '🔓 パス設定';
   showToast(val ? '🔒 4桁ロックを設定したよっ！' : '🔓 ロックを解除したよっ！');
 }
 
-function updateLockBtn() {
-  document.getElementById('lockStatusBtn').textContent = appData.passcode ? '🔒 ロック中' : '🔓 ロック';
-}
+/* =========================================
+   AI読取用プロンプト ワンタップコピー機能
+   ========================================= */
+function copyAiPrompt(type) {
+  let promptText = '';
+  if (type === 'receipt') {
+    promptText = `添付したレシート画像を読み取り、家計簿アプリにそのまま貼り付けられる以下の形式のみで出力してください。解説や挨拶は不要です。
 
-function checkInitialLock() {
-  updateLockBtn();
-  if (appData.passcode && appData.passcode.length === 4) {
-    const src = appData.images.normal;
-    document.getElementById('lockAvatar').innerHTML = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;">` : getDefaultMashiroSVG('shy');
-    document.getElementById('lockScreen').classList.add('show');
-  }
-}
+【レシート記録】
+日付: YYYY-MM-DD
+店名: 店舗名
+支払: 楽天ペイ（または クレジット / 現金 / ペイペイ）
+---
+・商品名 | 金額(半角数字のみ) | 大分類 | 細分類
 
-function pressPin(d) {
-  if (pinBuffer.length >= 4) return;
-  pinBuffer += d;
-  renderPinDots();
-  if (pinBuffer.length === 4) {
-    if (pinBuffer === appData.passcode) {
-      document.getElementById('lockScreen').classList.remove('show');
-      pinBuffer = '';
-      renderPinDots();
-      updateMashiroUI('おかえりなさいっ、だいきくん♡ 今日も一緒に頑張ろうねっ♪', 'love');
-    } else {
-      document.getElementById('lockMsg').textContent = 'あれれ？番号が違うみたいだよっ、もう一回入れてみてねっ♪';
-      setTimeout(() => { pinBuffer = ''; renderPinDots(); }, 500);
-    }
+【分類ルール】
+・大分類は必ず「食費、日用品」「サブスク」「娯楽等」「雑費」「ガソリン」のいずれか1つを選ぶこと。
+・細分類は以下から最も近いものを1つ選ぶこと：
+  食材（肉・魚・野菜） / 卵・乳製品・大豆製品 / お米・パン・麺類 / 調味料・スパイス・乾物 / 惣菜・弁当・外食 / お菓子・デザート / 飲料（スーパー・コンビニ） / 日用消耗品 / 衛生・ケア用品 / キッチン・洗濯用品 / 漫画・書籍 / ゲーム・課金 / ガジェット・趣味 / 娯楽・お出かけ / 推し活・グッズ / 自販機 / サブスク・アプリ / ガソリン・車関連 / 雑費・その他 / 消費税・調整
+・値引やクーポンがある場合はマイナス金額（例: -50）で1行として記載すること。`;
+  } else {
+    promptText = `添付したクレジットカード利用明細の画像（またはPDF）を読み取り、家計簿アプリの照合機能にそのまま貼り付けられる以下の1行1件形式のみで出力してください。解説や挨拶は不要です。
+
+YYYY-MM-DD | 利用店名 | 今回請求金額(半角数字のみ)
+
+【抽出ルール】
+・1行につき1明細とし、「日付 | 店名 | 金額」を半角パイプ「|」で区切ること。
+・金額はカンマや「円」「¥」を外した半角数字のみにすること（返金・相殺は -6900 のようにマイナス表記）。
+・分割払いや2回払いの場合は、利用総額ではなく「今回請求分の金額」を記載すること。
+・ポイントや広告バナー、合計欄などのノイズ行は除外し、実際の利用明細行のみを抽出すること。`;
   }
-}
-function clearPin() { pinBuffer = ''; renderPinDots(); }
-function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
-function renderPinDots() {
-  document.querySelectorAll('#pinDots .pin-dot').forEach((dot, i) => {
-    dot.classList.toggle('filled', i < pinBuffer.length);
+
+  navigator.clipboard.writeText(promptText).then(() => {
+    showToast(type === 'receipt'
+      ? '📋 レシート読取用AIプロンプトをコピーしたよっ！'
+      : '📋 クレカ明細読取用AIプロンプトをコピーしたよっ！');
+    updateMashiroUI('別チャット用のAI指示文をコピーしたよっ♪ 画像と一緒にそのまま貼り付けて送信してねっ♡', 'happy');
+  }).catch(() => {
+    alert(promptText);
   });
 }
 
 initManualForm();
+initLockScreen();
 renderAll();
 updateMashiroUI();
-checkInitialLock();
 </script>
 </body>
 </html>

@@ -1366,18 +1366,22 @@
 </div>
 
 <div id="routineModal" class="overlay" onclick="closeModalOnBg(event, 'routineModal')">
-  <div class="modal" style="max-width:460px;">
+  <div class="modal" style="max-width:480px;">
     <h3 class="card-title">
       <span>⚡ ワンタップ定番ルーティン設定</span>
       <button class="icon-btn" onclick="closeModal('routineModal')">✕ 閉じる</button>
     </h3>
     <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
-      <b>★ ピン留め</b>をONにした一軍だけがホーム＆手入力バーに並び、<b>↑ / ↓</b>で順番を入れ替えられるよっ♪
+      <b>★ ピン留め</b>をONにした一軍だけがホーム＆手入力バーに並び、<b>✏️ 編集</b>で名前・金額・ジャンルなどをいつでも書き換えられるよっ♪
     </p>
     <div id="routineManageList" style="margin-bottom:12px;"></div>
-    <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;">
-      <div style="font-size:12px;font-weight:800;color:var(--pink-600);margin-bottom:6px;">＋ 新しい定番ボタンを追加</div>
-      <div class="form-row-2">
+    <div id="routineFormBox" style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span id="routineFormHeading" style="font-size:12px;font-weight:800;color:var(--pink-600);">＋ 新しい定番ボタンを追加</span>
+        <button type="button" id="rtCancelEditBtn" class="icon-btn" style="display:none;padding:2px 8px;font-size:11px;" onclick="cancelRoutineEdit()">✕ 編集をやめる</button>
+      </div>
+      <div style="display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;">
+        <input type="text" id="rtIcon" class="input" placeholder="⚡" maxlength="4" style="padding:7px 6px;font-size:13px;text-align:center;" title="アイコン絵文字">
         <input type="text" id="rtLabel" class="input" placeholder="表示名（例：マンガ）" style="padding:7px 9px;font-size:12.5px;">
         <input type="number" id="rtAmount" class="input" placeholder="金額（例：300）" style="padding:7px 9px;font-size:12.5px;">
       </div>
@@ -1400,7 +1404,7 @@
         </select>
         <input type="text" id="rtSubcat" class="input" placeholder="細分類（例：漫画・書籍）" style="padding:7px 9px;font-size:12.5px;">
       </div>
-      <button class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="addRoutineItem()">💖 定番に追加する</button>
+      <button type="button" id="rtSubmitBtn" class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="saveRoutineForm()">💖 定番に追加する</button>
     </div>
   </div>
 </div>
@@ -1784,6 +1788,8 @@ function getInitialData() {
 let appData = loadData();
 let currentMood = 'normal';
 let pinBuffer = '';
+let showAllRecentTx = false;
+let editingRoutineId = null;
 
 function loadData() {
   try {
@@ -2008,6 +2014,67 @@ function renderMonthSelect() {
   if (lbl) lbl.textContent = `${cy}年${Number(cm)}月`;
 }
 
+function toggleRecentTxExpand() {
+  showAllRecentTx = !showAllRecentTx;
+  renderRecentTxList();
+}
+
+function renderRecentTxList() {
+  const mData = getMonthData();
+  const txList = document.getElementById('recentTxList');
+  if (!txList) return;
+
+  if (mData.transactions.length === 0) {
+    txList.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:18px;font-size:13px;">まだ記録がないよっ♪ 「レシート入力」から登録してねっ♡</div>`;
+    return;
+  }
+
+  const DEFAULT_VISIBLE = 4;
+  const sorted = [...mData.transactions].sort((a, b) => b.date.localeCompare(a.date));
+  const totalCount = sorted.length;
+  const hasMore = totalCount > DEFAULT_VISIBLE;
+  const visibleTxs = (hasMore && !showAllRecentTx) ? sorted.slice(0, DEFAULT_VISIBLE) : sorted;
+
+  const cardsHtml = visibleTxs.map(tx => {
+    const itemsHtml = (tx.items && tx.items.length > 0)
+      ? `<div class="tx-subitems">${tx.items.map(it => `
+          <div class="subitem-line">
+            <span>・${escapeHtml(it.name)} <span class="badge sub">${escapeHtml(it.subcat || '')}</span></span>
+            <b>${yen(it.price)}</b>
+          </div>
+        `).join('')}</div>`
+      : '';
+    return `
+      <div class="tx-item">
+        <div class="tx-top">
+          <div><span class="tx-store">${escapeHtml(tx.store)}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="tx-amount">${yen(tx.amount)}</span>
+            <button class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="deleteTransaction('${tx.id}')">削除</button>
+          </div>
+        </div>
+        <div class="tx-meta">
+          <span>📅 ${tx.date}</span>
+          <span class="badge">${escapeHtml(tx.category)}</span>
+          <span class="badge pay">${escapeHtml(tx.payment)}</span>
+          ${tx.memo ? `<span>📝 ${escapeHtml(tx.memo)}</span>` : ''}
+        </div>
+        ${itemsHtml}
+      </div>
+    `;
+  }).join('');
+
+  const toggleBtnHtml = hasMore
+    ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:4px;" onclick="toggleRecentTxExpand()">
+        ${showAllRecentTx
+          ? `🔼 履歴を折りたたむ（最新${DEFAULT_VISIBLE}件のみ表示）`
+          : `📂 すべての履歴を見る（全${totalCount}件・残り${totalCount - DEFAULT_VISIBLE}件）`}
+      </button>`
+    : '';
+
+  txList.innerHTML = cardsHtml + toggleBtnHtml;
+}
+
 function renderHome() {
   const mData = getMonthData();
   const s = calcMonthStats(mData);
@@ -2108,40 +2175,7 @@ function renderHome() {
     </div>
   `;
 
-  const txList = document.getElementById('recentTxList');
-  if (mData.transactions.length === 0) {
-    txList.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:18px;font-size:13px;">まだ記録がないよっ♪ 「レシート入力」から登録してねっ♡</div>`;
-  } else {
-    const sorted = [...mData.transactions].sort((a, b) => b.date.localeCompare(a.date));
-    txList.innerHTML = sorted.map(tx => {
-      const itemsHtml = (tx.items && tx.items.length > 0)
-        ? `<div class="tx-subitems">${tx.items.map(it => `
-            <div class="subitem-line">
-              <span>・${escapeHtml(it.name)} <span class="badge sub">${escapeHtml(it.subcat || '')}</span></span>
-              <b>${yen(it.price)}</b>
-            </div>
-          `).join('')}</div>`
-        : '';
-      return `
-        <div class="tx-item">
-          <div class="tx-top">
-            <div><span class="tx-store">${escapeHtml(tx.store)}</span></div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="tx-amount">${yen(tx.amount)}</span>
-              <button class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="deleteTransaction('${tx.id}')">削除</button>
-            </div>
-          </div>
-          <div class="tx-meta">
-            <span>📅 ${tx.date}</span>
-            <span class="badge">${escapeHtml(tx.category)}</span>
-            <span class="badge pay">${escapeHtml(tx.payment)}</span>
-            ${tx.memo ? `<span>📝 ${escapeHtml(tx.memo)}</span>` : ''}
-          </div>
-          ${itemsHtml}
-        </div>
-      `;
-    }).join('');
-  }
+  renderRecentTxList();
 }
 
 function escapeHtml(str) {
@@ -3129,6 +3163,7 @@ function updateAppIcons() {
 
 function switchMonth(mKey) {
   appData.currentMonth = mKey;
+  showAllRecentTx = false;
   saveData();
   renderAll();
   updateMashiroUI();
@@ -3836,6 +3871,7 @@ function renderRoutinePickerList() {
 }
 
 function openRoutineModal() {
+  cancelRoutineEdit(false);
   renderRoutineManageList();
   document.getElementById('routineModal').classList.add('show');
 }
@@ -3848,24 +3884,66 @@ function renderRoutineManageList() {
 
   el.innerHTML = list.map((r, idx) => {
     const isPinned = Boolean(r.pinned);
+    const isEditing = editingRoutineId === r.id;
     const posInPinned = pinnedIndices.indexOf(idx);
     const canUp = isPinned && posInPinned > 0;
     const canDown = isPinned && posInPinned !== -1 && posInPinned < pinnedIndices.length - 1;
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1.5px solid ${isPinned ? 'var(--pink-300)' : 'var(--pink-200)'};background:${isPinned ? 'var(--pink-50)' : '#fff'};border-radius:10px;margin-bottom:5px;font-size:12.5px;gap:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1.5px solid ${isEditing ? 'var(--pink-500)' : (isPinned ? 'var(--pink-300)' : 'var(--pink-200)')};background:${isEditing ? '#ffe8f2' : (isPinned ? 'var(--pink-50)' : '#fff')};border-radius:10px;margin-bottom:5px;font-size:12.5px;gap:6px;">
         <div style="min-width:0;">
           <b>${isPinned ? '★ ' : ''}${escapeHtml(r.icon || '⚡')} ${escapeHtml(r.label)}</b>
-          <span style="color:var(--text-sub);font-size:11px;">（${escapeHtml(r.store)} / ${yen(r.amount)} / ${escapeHtml(r.payment)}）</span>
+          <div style="color:var(--text-sub);font-size:11px;">${escapeHtml(r.store)} / ${yen(r.amount)} / ${escapeHtml(r.payment)}${r.subcat ? ` / ${escapeHtml(r.subcat)}` : ''}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-          <button type="button" class="icon-btn" style="padding:3px 7px;font-size:11px;background:${isPinned ? '#fff' : '#f8fafc'};color:${isPinned ? 'var(--pink-600)' : 'var(--text-sub)'};" onclick="toggleRoutinePin('${r.id}')">${isPinned ? '★ ピン中' : '☆ ピン'}</button>
+        <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="icon-btn" style="padding:3px 7px;font-size:11px;background:${isEditing ? 'var(--pink-500)' : '#fff'};color:${isEditing ? '#fff' : 'var(--pink-600)'};" onclick="startEditRoutine('${r.id}')">✏️ 編集</button>
+          <button type="button" class="icon-btn" style="padding:3px 7px;font-size:11px;background:${isPinned ? '#fff' : '#f8fafc'};color:${isPinned ? 'var(--pink-600)' : 'var(--text-sub)'};" onclick="toggleRoutinePin('${r.id}')">${isPinned ? '★' : '☆'}</button>
           <button type="button" class="icon-btn" style="padding:3px 6px;font-size:11px;${canUp ? '' : 'opacity:0.35;pointer-events:none;'}" onclick="movePinnedRoutine('${r.id}', -1)" title="上へ移動">↑</button>
           <button type="button" class="icon-btn" style="padding:3px 6px;font-size:11px;${canDown ? '' : 'opacity:0.35;pointer-events:none;'}" onclick="movePinnedRoutine('${r.id}', 1)" title="下へ移動">↓</button>
-          <button type="button" class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="deleteRoutineItem('${r.id}')">削除</button>
+          <button type="button" class="icon-btn" style="padding:3px 7px;font-size:11px;" onclick="deleteRoutineItem('${r.id}')">✕</button>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function startEditRoutine(id) {
+  const r = (appData.routines || []).find(x => x.id === id);
+  if (!r) return;
+  editingRoutineId = id;
+  document.getElementById('rtIcon').value = r.icon || '⚡';
+  document.getElementById('rtLabel').value = r.label || '';
+  document.getElementById('rtAmount').value = Number(r.amount || 0);
+  document.getElementById('rtStore').value = r.store || '';
+  document.getElementById('rtPay').value = r.payment || 'クレジット';
+  document.getElementById('rtCat').value = MAIN_CATEGORIES.includes(r.category) ? r.category : '食費、日用品';
+  document.getElementById('rtSubcat').value = r.subcat || '';
+
+  document.getElementById('routineFormHeading').textContent = `✏️ 「${r.label}」を編集中`;
+  document.getElementById('rtCancelEditBtn').style.display = 'inline-flex';
+  document.getElementById('rtSubmitBtn').textContent = '💖 変更内容を保存する';
+  renderRoutineManageList();
+  document.getElementById('routineFormBox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function cancelRoutineEdit(shouldRender = true) {
+  editingRoutineId = null;
+  const iconEl = document.getElementById('rtIcon');
+  if (iconEl) iconEl.value = '';
+  const lblEl = document.getElementById('rtLabel');
+  if (lblEl) lblEl.value = '';
+  const amtEl = document.getElementById('rtAmount');
+  if (amtEl) amtEl.value = '';
+  const stEl = document.getElementById('rtStore');
+  if (stEl) stEl.value = '';
+  const subEl = document.getElementById('rtSubcat');
+  if (subEl) subEl.value = '';
+  const headEl = document.getElementById('routineFormHeading');
+  if (headEl) headEl.textContent = '＋ 新しい定番ボタンを追加';
+  const cancelBtn = document.getElementById('rtCancelEditBtn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  const subBtn = document.getElementById('rtSubmitBtn');
+  if (subBtn) subBtn.textContent = '💖 定番に追加する';
+  if (shouldRender) renderRoutineManageList();
 }
 
 function toggleRoutinePin(id) {
@@ -3896,7 +3974,8 @@ function movePinnedRoutine(id, dir) {
   renderQuickRoutineBar();
 }
 
-function addRoutineItem() {
+function saveRoutineForm() {
+  const icon = document.getElementById('rtIcon').value.trim() || '⚡';
   const label = document.getElementById('rtLabel').value.trim();
   const amount = Number(document.getElementById('rtAmount').value || 0);
   const store = document.getElementById('rtStore').value.trim() || label;
@@ -3908,18 +3987,36 @@ function addRoutineItem() {
     showToast('⚠️ 表示名と金額を入れてねっ！');
     return;
   }
-  appData.routines.push({ id: 'rt_' + Date.now(), icon: '⚡', label, store, amount, payment, category, subcat, pinned: true });
+
+  if (editingRoutineId) {
+    const target = (appData.routines || []).find(x => x.id === editingRoutineId);
+    if (target) {
+      target.icon = icon;
+      target.label = label;
+      target.store = store;
+      target.amount = amount;
+      target.payment = payment;
+      target.category = category;
+      target.subcat = subcat;
+    }
+    saveData();
+    cancelRoutineEdit(false);
+    renderRoutineManageList();
+    renderQuickRoutineBar();
+    showToast(`✏️ 「${label}」を更新したよっ！`);
+    return;
+  }
+
+  appData.routines.push({ id: 'rt_' + Date.now(), icon, label, store, amount, payment, category, subcat, pinned: true });
   saveData();
-  document.getElementById('rtLabel').value = '';
-  document.getElementById('rtAmount').value = '';
-  document.getElementById('rtStore').value = '';
-  document.getElementById('rtSubcat').value = '';
+  cancelRoutineEdit(false);
   renderRoutineManageList();
   renderQuickRoutineBar();
   showToast('⚡ 定番ボタンを追加したよっ！');
 }
 
 function deleteRoutineItem(id) {
+  if (editingRoutineId === id) cancelRoutineEdit(false);
   appData.routines = (appData.routines || []).filter(r => r.id !== id);
   saveData();
   renderRoutineManageList();

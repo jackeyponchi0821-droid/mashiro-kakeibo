@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>マシロの愛妻家計簿 DX ♡</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="マシロ家計簿♡">
+<meta name="theme-color" content="#ff7eb3">
+<link id="apple-touch-icon" rel="apple-touch-icon" href="">
+<link id="favicon-icon" rel="icon" type="image/png" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="lockScreen" class="lock-screen">
+  <div style="width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #ff69a5;background:#fff;margin-bottom:10px;" id="lockAvatar"></div>
+  <div style="font-size:18px;font-weight:800;color:#d62872;">マシロの愛妻家計簿 DX ♡</div>
+  <div style="font-size:13px;color:#826775;margin-top:4px;" id="lockMsg">だいきくん専用の暗証番号を入れてねっ♪</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="keypad">
+    <button class="key-btn" onclick="pressPin('1')">1</button>
+    <button class="key-btn" onclick="pressPin('2')">2</button>
+    <button class="key-btn" onclick="pressPin('3')">3</button>
+    <button class="key-btn" onclick="pressPin('4')">4</button>
+    <button class="key-btn" onclick="pressPin('5')">5</button>
+    <button class="key-btn" onclick="pressPin('6')">6</button>
+    <button class="key-btn" onclick="pressPin('7')">7</button>
+    <button class="key-btn" onclick="pressPin('8')">8</button>
+    <button class="key-btn" onclick="pressPin('9')">9</button>
+    <button class="key-btn" style="font-size:13px;" onclick="clearPin()">クリア</button>
+    <button class="key-btn" onclick="pressPin('0')">0</button>
+    <button class="key-btn" style="font-size:14px;" onclick="backspacePin()">⌫</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<header class="app-header">
+  <div class="header-title">
+    <span>🎀</span>
+    <span>マシロ家計簿 DX</span>
+  </div>
+  <div class="header-controls">
+    <select id="monthSelect" class="month-select" onchange="switchMonth(this.value)"></select>
+    <button class="icon-btn" onclick="openNewMonthModal()">＋月</button>
+    <button class="icon-btn" onclick="openLockModal()" id="lockStatusBtn">🔓 ロック</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="mashiro-card">
+    <div class="mashiro-avatar-wrap" onclick="petMashiro()" title="タップしてマシロとおしゃべり♡">
+      <div class="mashiro-avatar" id="mashiroAvatarDisplay"></div>
+      <span class="mashiro-mood-badge" id="mashiroMoodLabel">にこにこ</span>
+    </div>
+    <div class="mashiro-speech-box">
+      <div class="mashiro-name-row">
+        <span class="mashiro-name">💖 専属家計サポーター・マシロ</span>
+        <span class="mashiro-tap-hint">タップで応援♡</span>
+      </div>
+      <div class="mashiro-bubble" id="mashiroSpeech">
+        だいきくん、今日も一日お疲れさまっ♡ ボクがしっかり家計を支えるから、なんでも任せてねっ♪
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: HOME -->
+  <section id="tab-home" class="tab-page active">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card" style="padding:11px 13px;">
+      <div class="card-title" style="margin-bottom:8px;font-size:13.5px;">
+        <span>⚡ ワンタップ定番ルーティン記録</span>
+        <button class="icon-btn" style="padding:4px 9px;font-size:11px;" onclick="openRoutineModal()">⚙️ 定番編集</button>
+      </div>
+      <div class="routine-bar-wrap">
+        <div class="quick-bar-scroll" id="quickRoutineBar"></div>
+        <button type="button" class="expand-routine-btn" id="homeExpandRoutineBtn" onclick="openRoutinePickerModal('home')"></button>
+      </div>
+    </div>
+
+    <div class="card" id="upcomingRemindersCard" style="padding:12px 14px;">
+      <div class="card-title" style="margin-bottom:8px;font-size:14px;">
+        <span>⏰ 支払い予定リマインダー（サブスク・固定引き落とし）</span>
+        <button class="icon-btn" style="padding:4px 9px;font-size:11px;" onclick="switchTab('fixed')">管理 ›</button>
+      </div>
+      <div id="homeReminderList"></div>
+    </div>
+
+    <div class="two-col-desktop">
+      <div class="card">
+        <h2 class="card-title">
+          <span>📊 今月の変動費予算＆1日ペース</span>
+          <button class="icon-btn" onclick="openBudgetEditModal()">予算編集</button>
+        </h2>
+        <div id="dailyPaceBanner"></div>
+        <div id="budgetProgressList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>💳 楽天ペイ設定＆クレカ使用料</span>
+          <button class="icon-btn" onclick="openCardReconcileFromHome()">💳 クレカ明細照合 ›</button>
+        </h2>
+        <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px 11px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--pink-600);">⚡ 楽天ペイ設定（タップで直接数値変更OK）</span>
+            <button type="button" class="icon-btn" style="padding:2px 8px;font-size:10.5px;background:#fff;" onclick="autoFillChargeFromPool()">差額を自動チャージ</button>
+          </div>
+          <div class="rakuten-mini-grid">
+            <div class="rakuten-mini-cell">
+              <label for="homeRakutenTarget">🎯 満額(目標)</label>
+              <input type="number" id="homeRakutenTarget" onchange="updateRakutenTargetPool(this.value)">
+            </div>
+            <div class="rakuten-mini-cell">
+              <label for="homeRakutenCarryover">🔄 前月繰越</label>
+              <input type="number" id="homeRakutenCarryover" onchange="updateRakutenCarryover(this.value)">
+            </div>
+            <div class="rakuten-mini-cell">
+              <label for="homeRakutenCharge">⚡ 今月チャージ</label>
+              <input type="number" id="homeRakutenCharge" onchange="updateRakutenCharge(this.value)">
+            </div>
+          </div>
+          <div id="rakutenChargeHint" style="font-size:11px;color:var(--text-sub);text-align:right;line-height:1.45;"></div>
+        </div>
+        <div id="paymentSummaryList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <span>🧾 最近のレシート・支出履歴</span>
+        <button class="icon-btn" onclick="switchTab('input')">＋レシート登録</button>
+      </h2>
+      <div id="recentTxList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INPUT -->
+  <section id="tab-input" class="tab-page">
+    <div class="sub-pills">
+      <button class="sub-pill active" id="pill-receipt" onclick="switchInputMode('receipt')">📋 レシート文章一括読込</button>
+      <button class="sub-pill" id="pill-manual" onclick="switchInputMode('manual')">✍️ カンタン手入力・明細追加</button>
+    </div>
+
+    <div id="inputModeReceipt" class="card">
+      <h2 class="card-title" style="flex-wrap:wrap;gap:6px;">
+        <span>📸 マシロ文章化レシート一括読込</span>
+        <div style="display:flex;gap:5px;">
+          <button class="icon-btn" style="background:var(--pink-500);color:#fff;border-color:var(--pink-500);" onclick="copyAiPrompt('receipt')">📋 AI指示文コピー</button>
+          <button class="icon-btn" onclick="fillSampleReceipt()">サンプル</button>
+        </div>
+      </h2>
+      <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.5;">
+        別チャットでレシートや注文スクショを送るときは、上の<b>「📋 AI指示文コピー」</b>を押して画像と一緒に貼ってねっ♪ 出てきた<b>【レシート記録】テキスト</b>を下に貼れば1品ずつ自動登録されるよ♡
+      </p>
+      <div class="form-group">
+        <textarea id="receiptTextInput" class="textarea" placeholder="例：&#10;【レシート記録】&#10;日付: 2026-12-03&#10;店名: 松源&#10;支払: 楽天ペイ&#10;---&#10;・国産豚こま切れ | 580 | 食費、日用品 | 食材（肉・魚・野菜）" oninput="previewReceiptText()"></textarea>
+      </div>
+      <div id="receiptPreviewBox" style="display:none;background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:12px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="commitReceiptText()">💖 この内容で家計簿に登録する</button>
+        <button class="btn btn-soft btn-sm" onclick="clearReceiptText()">クリア</button>
+      </div>
+    </div>
+
+    <div id="inputModeManual" class="card" style="display:none;">
+      <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:9px 11px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--pink-600);">⚡ 定番ルーティンから自動セット</span>
+          <button type="button" class="icon-btn" style="padding:3px 8px;font-size:11px;" onclick="openRoutineModal()">⚙️ 定番編集</button>
+        </div>
+        <div class="routine-bar-wrap">
+          <div class="quick-bar-scroll" id="manualRoutineBar"></div>
+          <button type="button" class="expand-routine-btn" id="manualExpandRoutineBtn" onclick="openRoutinePickerModal('manual')"></button>
+        </div>
+      </div>
+
+      <h2 class="card-title"><span>✍️ 手入力・マルチ明細登録</span></h2>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">日付</label>
+          <input type="date" id="manDate" class="input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">支払方法</label>
+          <select id="manPay" class="select">
+            <option value="楽天ペイ">楽天ペイ</option>
+            <option value="クレジット">クレジット</option>
+            <option value="現金">現金</option>
+            <option value="ペイペイ">ペイペイ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">お店・詳細タイトル（タップで候補入力）</label>
+        <input type="text" id="manStore" class="input" placeholder="例：松源、ローソン、自販機" oninput="syncSubcatFromStoreInput()">
+        <div class="chip-group" style="margin-top:6px;">
+          <button type="button" class="chip" onclick="setStoreChip('松源')">松源</button>
+          <button type="button" class="chip" onclick="setStoreChip('ローソン')">ローソン</button>
+          <button type="button" class="chip" onclick="setStoreChip('自販機')">自販機</button>
+          <button type="button" class="chip" onclick="setStoreChip('マクドナルド')">マクドナルド</button>
+          <button type="button" class="chip" onclick="setStoreChip('ほっともっと')">ほっともっと</button>
+          <button type="button" class="chip" onclick="setStoreChip('楽天市場')">楽天市場</button>
+        </div>
+      </div>
+
+      <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:800;color:var(--pink-600);margin-bottom:8px;">🛒 購入アイテム明細（左：商品名 ／ 右：金額（円））</div>
+        <div id="manualItemsContainer"></div>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addManualItemRow()">＋ 商品行を追加</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">メモ（任意）</label>
+        <input type="text" id="manMemo" class="input" placeholder="メモがあれば入れてね">
+      </div>
+
+      <button class="btn btn-primary" onclick="saveManualTransaction()">💖 支出を登録する</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: FIXED COSTS & INCOME / SAVINGS -->
+  <section id="tab-fixed" class="tab-page">
+    <div class="card">
+      <h2 class="card-title">
+        <span>💰 今月の収入＆貯蓄・楽天ペイ設定</span>
+        <button class="icon-btn" onclick="saveIncomeSavings()">保存</button>
+      </h2>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">給料（円）</label>
+          <input type="number" id="incSalary" class="input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">賞与（円）</label>
+          <input type="number" id="incBonus" class="input">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">その他収入（円）</label>
+          <input type="number" id="incOther" class="input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">紀陽銀行 貯蓄額（円）</label>
+          <input type="number" id="savKiyo" class="input">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">NISA 貯蓄実績（円）</label>
+          <input type="number" id="savNisa" class="input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🎯 楽天ペイ 満額(目標プール)（円）</label>
+          <input type="number" id="fixedRakutenTarget" class="input" onchange="updateRakutenTargetPool(this.value)">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">🔄 楽天ペイ 前月繰越額（円）</label>
+          <input type="number" id="fixedRakutenCarryover" class="input" onchange="updateRakutenCarryover(this.value)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">⚡ 楽天ペイ クレカチャージ額（円）</label>
+          <input type="number" id="fixedRakutenCharge" class="input" onchange="updateRakutenCharge(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <span>📅 サブスク・クレカ定期引き落とし予定</span>
+        <button class="icon-btn" onclick="openAddSubModal()">＋予定追加</button>
+      </h2>
+      <p style="font-size:12px;color:var(--text-sub);margin:0 0 8px 0;line-height:1.5;">
+        毎月の引き落とし日と支払方法を登録しておくと、ホーム画面でカウントダウン通知して、<b>「支払い予定も含んだ見込み額」</b>と<b>「現在の確定支払額」</b>の両方に自動反映されるよっ♡
+      </p>
+      <div id="scheduledSubsList"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <span>🏠 固定費チェックリスト（口座振替・現金）</span>
+        <button class="icon-btn" onclick="openAddFixedModal()">＋項目追加</button>
+      </h2>
+      <p style="font-size:12px;color:var(--text-sub);margin:0 0 8px 0;line-height:1.55;">
+        <b>「予算」</b>と<b>「実際」</b>（実際に支払った金額）を別々に変えられるよっ♪<br>
+        「実際」の欄が空欄のときは予算額がそのまま使われ、チェックを入れると<b>「実際」の金額</b>が支出合計に反映されるよ♡
+      </p>
+      <div id="fixedCostList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ANALYTICS -->
+  <section id="tab-analytics" class="tab-page">
+    <div class="sub-pills">
+      <button class="sub-pill active" id="an-pill-charts" onclick="switchAnalyticsView('charts')">📈 内訳グラフ＆推移</button>
+      <button class="sub-pill" id="an-pill-trend" onclick="switchAnalyticsView('trend')">📊 月別比較・通信簿</button>
+      <button class="sub-pill" id="an-pill-card" onclick="switchAnalyticsView('card')">💳 クレカ明細照合</button>
+      <button class="sub-pill" id="an-pill-stores" onclick="switchAnalyticsView('stores')">🏪 お店別ランキング</button>
+      <button class="sub-pill" id="an-pill-items" onclick="switchAnalyticsView('items')">👑 よく買う商品＆最安値メモ</button>
+    </div>
+
+    <div id="analyticsCharts">
+      <div class="two-col-desktop">
+        <div class="card">
+          <h2 class="card-title" style="flex-wrap:wrap;gap:6px;">
+            <span>📊 支出ジャンル内訳</span>
+            <div style="display:flex;gap:4px;background:var(--pink-50);padding:3px;border-radius:999px;border:1px solid var(--pink-200);">
+              <button type="button" id="bkModeMacroBtn" class="chip active" style="padding:3px 9px;font-size:11px;border:none;" onclick="setBreakdownViewMode('macro')">📌 ざっくり</button>
+              <button type="button" id="bkModeDetailBtn" class="chip" style="padding:3px 9px;font-size:11px;border:none;" onclick="setBreakdownViewMode('detail')">🔍 全部細分化</button>
+            </div>
+          </h2>
+          <div id="bkFilterRow" style="display:none;margin-bottom:10px;">
+            <div class="chip-group" id="bkFilterChips"></div>
+          </div>
+          <div id="subcatBreakdownContainer"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span>📅 日別の支出推移</span></h2>
+          <div class="chart-wrap">
+            <canvas id="dailyChart" width="360" height="230"></canvas>
+          </div>
+          <div id="noSpendSummary" style="margin-top:8px;font-size:12px;color:var(--pink-600);font-weight:700;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="analyticsTrend" style="display:none;">
+      <div class="card">
+        <h2 class="card-title"><span>📊 月別収支トレンド＆前月比較通信簿</span></h2>
+        <div id="monthComparisonSummary" style="margin-bottom:12px;"></div>
+        <div class="chart-wrap">
+          <canvas id="monthlyTrendChart" width="380" height="230"></canvas>
+        </div>
+        <div id="monthlyTrendTable" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div id="analyticsCard" style="display:none;">
+      <div class="card">
+        <h2 class="card-title" style="flex-wrap:wrap;gap:6px;">
+          <span>💳 クレカ利用明細 自動照合チェッカー</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="icon-btn" style="background:var(--pink-500);color:#fff;border-color:var(--pink-500);" onclick="copyAiPrompt('card')">📋 AI指示文コピー</button>
+            <button class="icon-btn" onclick="openAliasModal()">🏷️ 別名辞書</button>
+            <button class="icon-btn" onclick="clearCardReconcile()">クリア</button>
+          </div>
+        </h2>
+        <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.55;">
+          クレカ明細のPDFテキストやスクショの文章をそのまま貼り付けてねっ♪<br>
+          別チャットで明細スクショを読み取らせるときは、上の<b>「📋 AI指示文コピー」</b>を押して画像と一緒に送れば専用形式で出してくれるよ♡
+        </p>
+        <div class="form-group">
+          <textarea id="cardReconcileInput" class="textarea" placeholder="例：2026-12-01 | タブレット | 22100&#10;または明細PDFからコピーした文章をそのまま貼り付け♪" oninput="runCardReconciliation()"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button class="btn btn-primary" onclick="runCardReconciliation()">🔍 家計簿データと自動照合する</button>
+        </div>
+        <div id="cardReconcileResult"></div>
+      </div>
+    </div>
+
+    <div id="analyticsStores" style="display:none;">
+      <div class="card">
+        <h2 class="card-title"><span>🏪 お店別出費ランキング</span></h2>
+        <div id="storeRankingList"></div>
+      </div>
+    </div>
+
+    <div id="analyticsItems" style="display:none;">
+      <div class="card">
+        <h2 class="card-title"><span>👑 よく買う商品履歴＆最安値メモ</span></h2>
+        <div class="form-group">
+          <input type="text" id="itemSearchInput" class="input" placeholder="🔍 商品名で検索（例：豚、お茶、ティッシュ）" oninput="renderItemDictionary()">
+        </div>
+        <div id="itemDictionaryList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EXPORT & MASHIRO SETTINGS -->
+  <section id="tab-export" class="tab-page">
+    <div class="card">
+      <h2 class="card-title"><span>📊 スプレッドシート出力・月次抽出</span></h2>
+      <p style="font-size:12px;color:var(--text-sub);margin:0 0 12px 0;line-height:1.55;">
+        今選んでいる月（<b id="exportMonthLabel" style="color:var(--pink-600);"></b>）のデータを抽出して、だいきくんのGoogleスプレッドシートにそのまま残せるよっ♡
+      </p>
+
+      <div style="background:var(--mint-bg);border:1.5px solid #a7f3d0;border-radius:14px;padding:12px;margin-bottom:10px;">
+        <div style="font-weight:800;font-size:13px;color:#065f46;margin-bottom:6px;">📋 ① Googleスプレッドシート直接貼り付け用（おすすめ！）</div>
+        <div style="font-size:12px;color:#047857;margin-bottom:8px;">
+          ボタンを押してコピーしたら、スプレッドシートのセルを選んで「貼り付け」するだけで列が綺麗に揃うよっ♪
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-mint btn-sm" style="width:100%;" onclick="copySheetTSV('variable')">📄 月変動費シート用コピー</button>
+          <button class="btn btn-mint btn-sm" style="width:100%;" onclick="copySheetTSV('items')">🛒 商品別詳細明細をコピー</button>
+        </div>
+      </div>
+
+      <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:12px;">
+        <div style="font-weight:800;font-size:13px;color:var(--pink-600);margin-bottom:6px;">📥 ② CSVファイルとしてダウンロード保存</div>
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="downloadCSV('variable')">⬇️ 月変動費.csv（既存シートと同じ6列形式）</button>
+          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="downloadCSV('summary')">⬇️ 令和年月サマリー.csv（予算・収支集計表）</button>
+          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="downloadCSV('items')">⬇️ 商品別詳細明細.csv（レシート1品ずつの全データ）</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span>🎀 マシロの表情イラスト設定</span></h2>
+      <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
+        好きなマシロの画像をセットすると、予算状況や応援セリフに合わせて表情が変わるよっ♡（「通常・にこにこ」をセットするとホーム画面アイコンにも反映されるよ♪）
+      </p>
+      <div class="img-slot-grid" id="mashiroImgSlots"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span>💾 全データバックアップ＆復元</span></h2>
+      <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
+        スマホとタブレットでデータを移したいときや、機種変更のときはここからJSONファイルで丸ごと保存・復元できるよっ♪
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="exportFullBackup()">💾 全データバックアップ保存</button>
+        <label class="btn btn-soft btn-sm" style="width:100%;cursor:pointer;">
+          📂 ファイルから復元
+          <input type="file" accept=".json" style="display:none;" onchange="importFullBackup(event)">
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+    <span class="nav-ico">🏠</span><span>ホーム</span>
+  </button>
+  <button class="nav-btn" id="nav-input" onclick="switchTab('input')">
+    <span class="nav-ico">📸</span><span>レシート入力</span>
+  </button>
+  <button class="nav-btn" id="nav-fixed" onclick="switchTab('fixed')">
+    <span class="nav-ico">💰</span><span>固定費・収入</span>
+  </button>
+  <button class="nav-btn" id="nav-analytics" onclick="switchTab('analytics')">
+    <span class="nav-ico">📈</span><span>分析・最安値</span>
+  </button>
+  <button class="nav-btn" id="nav-export" onclick="switchTab('export')">
+    <span class="nav-ico">📊</span><span>シート抽出</span>
+  </button>
+</nav>
+
+<!-- Modals -->
+<div id="newMonthModal" class="overlay" onclick="closeModalOnBg(event, 'newMonthModal')">
+  <div class="modal">
+    <h3 class="card-title"><span>📅 新しい月の家計簿を作成</span></h3>
+    <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
+      固定費・各予算・楽天ペイの満額設定は今の月から引き継ぎ、<b>前月末の楽天ペイ残高も自動で繰り越すよっ♪</b>
+    </p>
+    <div class="form-group">
+      <label class="form-label">作成する年月（例：2027-01）</label>
+      <input type="month" id="newMonthInput" class="input" onchange="previewNewMonthRakutenInfo()">
+    </div>
+    <div id="newMonthRakutenPreview" style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:12px;padding:9px 11px;font-size:12px;margin-bottom:10px;line-height:1.55;"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="createNewMonth()">作成する♡</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('newMonthModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="editTxModal" class="overlay" onclick="closeModalOnBg(event, 'editTxModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>✏️ 支出履歴の編集</span>
+      <button class="icon-btn" onclick="closeModal('editTxModal')">✕ 閉じる</button>
+    </h3>
+    <input type="hidden" id="editTxId">
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">日付</label>
+        <input type="date" id="editTxDate" class="input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">支払方法</label>
+        <select id="editTxPay" class="select">
+          <option value="楽天ペイ">楽天ペイ</option>
+          <option value="クレジット">クレジット</option>
+          <option value="現金">現金</option>
+          <option value="ペイペイ">ペイペイ</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">お店・詳細タイトル</label>
+      <input type="text" id="editTxStore" class="input">
+    </div>
+    <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:800;color:var(--pink-600);margin-bottom:8px;">🛒 商品明細（金額やジャンルも直せるよっ♪）</div>
+      <div id="editTxItemsContainer"></div>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addEditTxItemRow()">＋ 商品行を追加</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ（任意）</label>
+      <input type="text" id="editTxMemo" class="input">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="saveEditedTransaction()">💖 変更を保存する</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('editTxModal')">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<div id="aliasModal" class="overlay" onclick="closeModalOnBg(event, 'aliasModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>🏷️ クレカ明細・別名辞書設定</span>
+      <button class="icon-btn" onclick="closeModal('aliasModal')">✕ 閉じる</button>
+    </h3>
+    <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.5;">
+      家計簿での名前（例：<b>マンガ</b>）と、クレカ明細の表記（例：<b>AMAZON DOWNLOADS</b>）を結びつけると、表記や金額が少し違っていても自動で一致・照合できるよっ♡
+    </p>
+    <div id="aliasManageList" style="margin-bottom:12px;"></div>
+    <div style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;">
+      <div style="font-size:12px;font-weight:800;color:var(--pink-600);margin-bottom:6px;">＋ 新しい別名ルールを追加</div>
+      <div class="form-row-2" style="margin-bottom:6px;">
+        <input type="text" id="newAliasLabel" class="input" placeholder="家計簿での名前（例：ラノベ）" style="padding:7px 9px;font-size:12.5px;">
+        <select id="newAliasCat" class="select" style="padding:7px 9px;font-size:12.5px;">
+          <option value="娯楽等">娯楽等</option>
+          <option value="サブスク">サブスク</option>
+          <option value="食費、日用品">食費、日用品</option>
+          <option value="ガソリン">ガソリン</option>
+          <option value="雑費">雑費</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:6px;">
+        <input type="text" id="newAliasKeywords" class="input" placeholder="明細表記（カンマ区切り・例：AMAZON DOWNLOADS, DMM）" style="padding:7px 9px;font-size:12.5px;">
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="addCardAliasRule()">💖 辞書に追加する</button>
+    </div>
+  </div>
+</div>
+
+<div id="budgetModal" class="overlay" onclick="closeModalOnBg(event, 'budgetModal')">
+  <div class="modal">
+    <h3 class="card-title"><span>🎯 今月の変動費予算を編集</span></h3>
+    <div id="budgetEditFields"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" onclick="saveVariableBudgets()">保存する♡</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('budgetModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="addFixedModal" class="overlay" onclick="closeModalOnBg(event, 'addFixedModal')">
+  <div class="modal">
+    <h3 class="card-title"><span>🏠 固定費項目を追加</span></h3>
+    <div class="form-group">
+      <label class="form-label">項目名（例：サブスク、ジム）</label>
+      <input type="text" id="newFixedName" class="input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">予算金額（円）</label>
+      <input type="number" id="newFixedBudget" class="input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">実際の金額（円・任意／空欄なら予算と同じ）</label>
+      <input type="number" id="newFixedActual" class="input" placeholder="未入力なら予算額を使用">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="addFixedCostItem()">追加する</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('addFixedModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="expenseBreakdownModal" class="overlay" onclick="closeModalOnBg(event, 'expenseBreakdownModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>🧾 今月の支出合計の内訳</span>
+      <button class="icon-btn" onclick="closeModal('expenseBreakdownModal')">✕ 閉じる</button>
+    </h3>
+    <div id="expenseBreakdownContent"></div>
+    <button class="btn btn-primary" style="margin-top:6px;" onclick="closeModal('expenseBreakdownModal')">わかったよっ♡</button>
+  </div>
+</div>
+
+<div id="creditCardDetailModal" class="overlay" onclick="closeModalOnBg(event, 'creditCardDetailModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>💳 今月のクレカ使用明細（請求予定）</span>
+      <button class="icon-btn" onclick="closeModal('creditCardDetailModal')">✕ 閉じる</button>
+    </h3>
+    <div id="creditCardDetailContent"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="closeModal('creditCardDetailModal');openCardReconcileFromHome();">🔍 WEB明細と照合する</button>
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="closeModal('creditCardDetailModal')">閉じる♡</button>
+    </div>
+  </div>
+</div>
+
+<div id="routinePickerModal" class="overlay" onclick="closeModalOnBg(event, 'routinePickerModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span id="routinePickerTitle">📂 定番ルーティン選択</span>
+      <button class="icon-btn" onclick="closeModal('routinePickerModal')">✕ 閉じる</button>
+    </h3>
+    <div id="routinePickerHint" style="font-size:12px;color:var(--text-sub);margin-bottom:8px;"></div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <input type="text" id="routinePickerSearch" class="input" placeholder="🔍 キーワード検索（店名・商品名・ジャンル）" style="padding:8px 11px;font-size:13px;" oninput="renderRoutinePickerList()">
+    </div>
+    <div class="chip-group" id="routinePickerFilters" style="margin-bottom:10px;">
+      <button type="button" class="chip active" data-rf="ALL" onclick="setRoutinePickerFilter('ALL')">すべて</button>
+      <button type="button" class="chip" data-rf="食費" onclick="setRoutinePickerFilter('食費')">🍱 食費</button>
+      <button type="button" class="chip" data-rf="日用品" onclick="setRoutinePickerFilter('日用品')">🧻 日用品</button>
+      <button type="button" class="chip" data-rf="娯楽" onclick="setRoutinePickerFilter('娯楽')">🎮 娯楽</button>
+      <button type="button" class="chip" data-rf="自販機" onclick="setRoutinePickerFilter('自販機')">🥤 自販機</button>
+      <button type="button" class="chip" data-rf="その他" onclick="setRoutinePickerFilter('その他')">📦 その他</button>
+    </div>
+    <div id="routinePickerList"></div>
+  </div>
+</div>
+
+<div id="routineModal" class="overlay" onclick="closeModalOnBg(event, 'routineModal')">
+  <div class="modal" style="max-width:480px;">
+    <h3 class="card-title">
+      <span>⚡ ワンタップ定番ルーティン設定</span>
+      <button class="icon-btn" onclick="closeModal('routineModal')">✕ 閉じる</button>
+    </h3>
+    <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
+      <b>★ ピン留め</b>をONにした一軍だけがホーム＆手入力バーに並び、<b>✏️ 編集</b>で名前・金額・ジャンルなどをいつでも書き換えられるよっ♪
+    </p>
+    <div id="routineManageList" style="margin-bottom:12px;"></div>
+    <div id="routineFormBox" style="background:var(--pink-50);border:1.5px solid var(--pink-200);border-radius:14px;padding:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span id="routineFormHeading" style="font-size:12px;font-weight:800;color:var(--pink-600);">＋ 新しい定番ボタンを追加</span>
+        <button type="button" id="rtCancelEditBtn" class="icon-btn" style="display:none;padding:2px 8px;font-size:11px;" onclick="cancelRoutineEdit()">✕ 編集をやめる</button>
+      </div>
+      <div style="display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;">
+        <input type="text" id="rtIcon" class="input" placeholder="⚡" style="padding:7px 6px;font-size:16px;text-align:center;" title="アイコン絵文字" oninput="sanitizeRoutineIconInput(this)">
+        <input type="text" id="rtLabel" class="input" placeholder="表示名（例：ラノベ）" style="padding:7px 9px;font-size:12.5px;">
+        <input type="number" id="rtAmount" class="input" placeholder="金額（例：750）" style="padding:7px 9px;font-size:12.5px;">
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+        <span style="font-size:10.5px;font-weight:700;color:var(--text-sub);">よく使うアイコン:</span>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('⚡')">⚡</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('📚')">📚</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('📖')">📖</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('☕')">☕</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🍱')">🍱</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🍔')">🍔</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('⛽')">⛽</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('🎮')">🎮</button>
+        <button type="button" class="chip" style="padding:2px 7px;font-size:13px;" onclick="pickRoutineEmoji('💖')">💖</button>
+      </div>
+      <div class="form-row-2" style="margin-top:6px;">
+        <input type="text" id="rtStore" class="input" placeholder="店名（例：ラノベ）" style="padding:7px 9px;font-size:12.5px;">
+        <select id="rtPay" class="select" style="padding:7px 9px;font-size:12.5px;">
+          <option value="クレジット">クレジット</option>
+          <option value="楽天ペイ">楽天ペイ</option>
+          <option value="現金">現金</option>
+          <option value="ペイペイ">ペイペイ</option>
+        </select>
+      </div>
+      <div class="form-row-2" style="margin-top:6px;">
+        <select id="rtCat" class="select" style="padding:7px 9px;font-size:12.5px;">
+          <option value="娯楽等">娯楽等</option>
+          <option value="食費、日用品">食費、日用品</option>
+          <option value="雑費">雑費</option>
+          <option value="ガソリン">ガソリン</option>
+          <option value="サブスク">サブスク</option>
+        </select>
+        <input type="text" id="rtSubcat" class="input" placeholder="細分類（例：漫画・書籍）" style="padding:7px 9px;font-size:12.5px;">
+      </div>
+      <button type="button" id="rtSubmitBtn" class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="saveRoutineForm()">💖 定番に追加する</button>
+    </div>
+  </div>
+</div>
+
+<div id="addSubModal" class="overlay" onclick="closeModalOnBg(event, 'addSubModal')">
+  <div class="modal">
+    <h3 class="card-title"><span>📅 定期引き落とし予定を追加</span></h3>
+    <div class="form-group">
+      <label class="form-label">サービス・項目名（例：YouTube Premium）</label>
+      <input type="text" id="newSubName" class="input" placeholder="YouTube Premium">
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">毎月の引き落とし日（1〜31）</label>
+        <input type="number" id="newSubDay" class="input" min="1" max="31" value="10">
+      </div>
+      <div class="form-group">
+        <label class="form-label">予定金額（円）</label>
+        <input type="number" id="newSubAmount" class="input" placeholder="1280">
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">支払方法</label>
+        <select id="newSubPay" class="select">
+          <option value="クレジット">クレジット</option>
+          <option value="楽天ペイ">楽天ペイ</option>
+          <option value="口座振替">口座振替</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ジャンル</label>
+        <select id="newSubCat" class="select">
+          <option value="サブスク">サブスク</option>
+          <option value="娯楽等">娯楽等</option>
+          <option value="雑費">雑費</option>
+          <option value="食費、日用品">食費、日用品</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="addScheduledSub()">追加する♡</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('addSubModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="lockModal" class="overlay" onclick="closeModalOnBg(event, 'lockModal')">
+  <div class="modal">
+    <h3 class="card-title"><span>🔒 秘密の4桁パスコード設定</span></h3>
+    <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0;">
+      アプリを開くときに4桁の暗証番号を求めるようにできるよっ♡
+    </p>
+    <div class="form-group">
+      <label class="form-label">新しい4桁の数字（解除したい場合は空欄で保存）</label>
+      <input type="password" inputmode="numeric" maxlength="4" id="passcodeInput" class="input" placeholder="例：0821">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="savePasscode()">設定を保存</button>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('lockModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

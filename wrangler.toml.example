@@ -1,0 +1,14 @@
+name = "mashiro-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash-lite"
+OPENAI_MODEL = "gpt-5.4-mini"
+MONTHLY_BUDGET_JPY = "800"
+USDJPY = "155"
+ALLOWED_ORIGIN = "*" # 本番ではアプリをホストしているURLに限定
+
+[[kv_namespaces]]
+binding = "USAGE_KV"
+id = "YOUR_KV_NAMESPACE_ID"
